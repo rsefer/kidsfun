@@ -1,0 +1,42 @@
+import Foundation
+
+/// Something with a Wikipedia article and a slideshow: an animal, a dinosaur, ...
+nonisolated struct Subject: Identifiable, Hashable, Sendable {
+    let name: String
+    /// Wikipedia article titles. The first supplies the card's lead photo (unless `leadFile` is set); all of them
+    /// feed the slideshow (unless `commonsCategories` is set).
+    let articles: [String]
+    /// Lowercased words a photo's file name or description must contain to count as showing this subject.
+    /// Wikipedia articles also carry fossils, relatives and diagrams; this keeps the slideshow on topic.
+    let keywords: [String]
+    let style: PhotoStyle
+    /// Wikimedia Commons categories ("Triceratops life restorations") that feed the slideshow instead of the
+    /// articles' own pictures, when a curated source gives better slides.
+    let commonsCategories: [String]
+    /// Commons file title ("File:Trexg.jpg") for the card's lead picture, replacing the article's lead photo.
+    let leadFile: String?
+
+    init(
+        name: String,
+        articles: [String],
+        keywords: [String]? = nil,
+        style: PhotoStyle = .photographs,
+        commonsCategories: [String] = [],
+        leadFile: String? = nil
+    ) {
+        self.name = name
+        self.articles = articles
+        self.keywords = keywords ?? [name.lowercased()]
+        self.style = style
+        self.commonsCategories = commonsCategories
+        self.leadFile = leadFile
+    }
+
+    var id: String { name }
+    var leadArticle: String { articles[0] }
+
+    /// Whether the subject's name or any of its article titles contains the query, ignoring case and diacritics.
+    func matches(_ query: String) -> Bool {
+        name.localizedStandardContains(query) || articles.contains { $0.localizedStandardContains(query) }
+    }
+}

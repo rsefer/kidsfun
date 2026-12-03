@@ -16,7 +16,7 @@ nonisolated enum WikimediaNetworking {
     static let userAgent = "SeferKidsFun/1.0 (family photo slideshow app)"
 
     /// API responses are cached on disk (Wikipedia's `maxage` hints make them cacheable for a day),
-    /// so animal cards and repeat slideshows load instantly and keep working offline.
+    /// so subject cards and repeat slideshows load instantly and keep working offline.
     static func makeSession() -> URLSession {
         let configuration = URLSessionConfiguration.default
         configuration.httpAdditionalHeaders = ["User-Agent": userAgent]

@@ -6,6 +6,7 @@ nonisolated struct QueryResponse: Decodable, Sendable {
 
     struct Query: Decodable, Sendable {
         let pages: [Page]?
+        let categorymembers: [ImageReference]?
         let normalized: [Mapping]?
         let redirects: [Mapping]?
     }

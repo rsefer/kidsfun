@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The caption (and photo credit) pinned to the bottom of a slide, over a soft dark fade.
 struct CaptionBar: View {
-    let photo: AnimalPhoto
+    let photo: SubjectPhoto
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {

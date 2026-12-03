@@ -50,7 +50,7 @@ struct WikipediaClientTests {
         let client = WikipediaClient(transport: StubTransport { request in
             Data((request.queryValue("prop") == "images" ? listing : info).utf8)
         })
-        let pool = try await client.photoPool(for: Animal(name: "Lion", articles: ["Lion"]))
+        let pool = try await client.photoPool(for: Subject(name: "Lion", articles: ["Lion"]))
 
         #expect(pool.map(\.id) == ["File:Lion cub.JPG", "File:Lion roaring.jpg"])
         let roaring = try #require(pool.last)
@@ -60,8 +60,8 @@ struct WikipediaClientTests {
         #expect(pool.first?.caption == "Lion cub")
     }
 
-    /// Wikipedia articles list relatives, fossils and look-alikes; only photos mentioning the animal should win.
-    @Test func photoPoolPrefersPhotosThatMentionTheAnimal() async throws {
+    /// Wikipedia articles list relatives, fossils and look-alikes; only photos mentioning the subject should win.
+    @Test func photoPoolPrefersPhotosThatMentionTheSubject() async throws {
         func json(count: Int, offTopic: Int) -> (listing: String, info: String) {
             let names = (1...count).map { "File:Lion \($0).jpg" } + (1...offTopic).map { "File:Okapi \($0).jpg" }
             let listing = #"{"query": {"pages": [{"title": "Lion", "images": [\#(names.map { #"{"title": "\#($0)"}"# }.joined(separator: ","))]}]}}"#
@@ -70,7 +70,7 @@ struct WikipediaClientTests {
             }
             return (listing, #"{"query": {"pages": [\#(pages.joined(separator: ","))]}}"#)
         }
-        let lion = Animal(name: "Lion", articles: ["Lion"])
+        let lion = Subject(name: "Lion", articles: ["Lion"])
 
         let plenty = json(count: 12, offTopic: 5)
         let strict = WikipediaClient(transport: StubTransport { Data(($0.queryValue("prop") == "images" ? plenty.listing : plenty.info).utf8) })
@@ -88,8 +88,69 @@ struct WikipediaClientTests {
             Data(#"{"query": {"pages": [{"title": "Lion", "images": [{"title": "File:Lion.svg"}]}]}}"#.utf8)
         })
         await #expect(throws: WikipediaError.noPhotos) {
-            try await client.photoPool(for: Animal(name: "Lion", articles: ["Lion"]))
+            try await client.photoPool(for: Subject(name: "Lion", articles: ["Lion"]))
         }
+    }
+
+    @Test func leadImagesAreRequestedInBatchesOfFifty() async throws {
+        let titles = (1...120).map { "Article \($0)" }
+        let batchSizes = BatchRecorder()
+        let client = WikipediaClient(transport: StubTransport { request in
+            batchSizes.record(request.queryValue("titles")?.split(separator: "|").count ?? 0)
+            return Data(#"{"query": {"pages": []}}"#.utf8)
+        })
+        _ = try await client.leadImages(for: titles)
+        #expect(batchSizes.sizes.sorted() == [20, 50, 50])
+    }
+
+    @Test func paleoartPoolsKeepSkeletonsAndPNGRestorations() async throws {
+        let listing = """
+        {"query": {"pages": [{"title": "Triceratops", "images": [
+          {"title": "File:Triceratops skeleton.jpg"}, {"title": "File:Triceratops restoration.png"},
+          {"title": "File:Triceratops tooth.jpg"}, {"title": "File:Triceratops.svg"}
+        ]}]}}
+        """
+        func page(_ title: String, mime: String) -> String {
+            #"{"title": "\#(title)", "imageinfo": [{"width": 1600, "height": 1000, "mime": "\#(mime)", "thumburl": "https://thumb.example/x.jpg"}]}"#
+        }
+        let info = #"{"query": {"pages": [\#(page("File:Triceratops skeleton.jpg", mime: "image/jpeg")),\#(page("File:Triceratops restoration.png", mime: "image/png"))]}}"#
+        let client = WikipediaClient(transport: StubTransport { Data(($0.queryValue("prop") == "images" ? listing : info).utf8) })
+        let triceratops = Subject(name: "Triceratops", articles: ["Triceratops"], style: .paleoart)
+
+        let pool = try await client.photoPool(for: triceratops)
+        #expect(pool.map(\.id) == ["File:Triceratops restoration.png", "File:Triceratops skeleton.jpg"])
+    }
+
+    @Test func categorySubjectsMixEveryCategoryAndSkipTheKeywordFilter() async throws {
+        let restorations = #"{"query": {"categorymembers": [{"title": "File:Art one.jpg"}, {"title": "File:Triceratops bone.jpg"}]}}"#
+        let models = #"{"query": {"categorymembers": [{"title": "File:Model one.jpg"}]}}"#
+        let info = #"""
+        {"query": {"pages": [
+          {"title": "File:Art one.jpg", "imageinfo": [{"width": 1600, "height": 1000, "mime": "image/jpeg", "thumburl": "https://thumb.example/a.jpg"}]},
+          {"title": "File:Model one.jpg", "imageinfo": [{"width": 1600, "height": 1000, "mime": "image/jpeg", "thumburl": "https://thumb.example/m.jpg"}]}
+        ]}}
+        """#
+        let client = WikipediaClient(transport: StubTransport { request in
+            guard request.queryValue("list") == "categorymembers" else { return Data(info.utf8) }
+            #expect(request.url?.host() == "commons.wikimedia.org", "Commons categories are not visible on en.wikipedia.org")
+            return Data((request.queryValue("cmtitle") == "Category:Triceratops life restorations" ? restorations : models).utf8)
+        })
+        let subject = Subject(
+            name: "Triceratops", articles: ["Triceratops"], style: .paleoart,
+            commonsCategories: ["Triceratops life restorations", "Triceratops models"]
+        )
+        // Neither file name mentions "triceratops", yet both belong: the category already says so.
+        #expect(try await client.photoPool(for: subject).map(\.id) == ["File:Art one.jpg", "File:Model one.jpg"])
+    }
+
+    @Test func fileImagesResolveCommonsTitlesToThumbnails() async throws {
+        let client = WikipediaClient(transport: StubTransport { request in
+            #expect(request.queryValue("titles") == "File:Trexg.jpg|File:Missing.jpg")
+            return Data(#"{"query": {"pages": [{"title": "File:Trexg.jpg", "imageinfo": [{"thumburl": "https://thumb.example/trex.jpg"}]}, {"title": "File:Missing.jpg", "missing": true}]}}"#.utf8)
+        })
+        let urls = try await client.fileImages(for: ["File:Trexg.jpg", "File:Missing.jpg"])
+        #expect(urls["File:Trexg.jpg"]?.absoluteString == "https://thumb.example/trex.jpg")
+        #expect(urls["File:Missing.jpg"] == nil)
     }
 
     @Test func requestsAreCacheableAndIdentifyThemselves() async throws {
@@ -100,19 +161,5 @@ struct WikipediaClientTests {
             return Data(#"{"query": {"pages": []}}"#.utf8)
         })
         _ = try await client.leadImages(for: ["Lion"])
-    }
-
-    @Test(arguments: [
-        ("File:Gorilla 036.jpg", true),
-        ("File:Gorilla group.jpeg", true),
-        ("File:Gorilla.svg", false),
-        ("File:Gorilla.png", false),
-        ("File:Gorilla range map.jpg", false),
-        ("File:Gorilla skeleton.jpg", false),
-        ("File:Commons-logo.jpg", false),
-        ("File:Lion hunt of Ashurbanipal relief.jpg", false),
-    ])
-    func filtersLikelyPhotosByFileName(title: String, expected: Bool) {
-        #expect(WikipediaClient.isLikelyPhoto(title) == expected)
     }
 }

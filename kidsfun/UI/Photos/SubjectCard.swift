@@ -1,9 +1,9 @@
 import Kingfisher
 import SwiftUI
 
-/// A tappable card: the animal's lead Wikipedia photo with its name along the bottom.
-struct AnimalCard: View {
-    let animal: Animal
+/// A tappable card: the subject's lead Wikipedia photo with its name along the bottom.
+struct SubjectCard: View {
+    let subject: Subject
     let imageURL: URL?
     let action: () -> Void
 
@@ -16,7 +16,7 @@ struct AnimalCard: View {
                 .clipShape(.rect(cornerRadius: PlatformMetrics.cardCornerRadius))
         }
         .cardButtonStyle()
-        .accessibilityLabel(animal.name)
+        .accessibilityLabel(subject.name)
         .accessibilityHint("Starts a photo slideshow")
     }
 
@@ -35,7 +35,7 @@ struct AnimalCard: View {
     }
 
     private var nameplate: some View {
-        Text(animal.name)
+        Text(subject.name)
             .font(.title2)
             .bold()
             .fontDesign(.rounded)

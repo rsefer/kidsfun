@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// Full-screen slideshow of 10–20 random Wikipedia photos of one animal.
+/// Full-screen slideshow of 10–20 random Wikipedia photos of one subject.
 /// iPhone/iPad: swipe, tap the controls. Apple TV: arrow keys or swipes on the remote, Play/Pause, Menu to exit.
 struct SlideshowView: View {
     @State private var model: SlideshowModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(AppSettings.self) private var settings
 
-    init(animal: Animal) {
-        _model = State(initialValue: SlideshowModel(animal: animal))
+    init(subject: Subject) {
+        _model = State(initialValue: SlideshowModel(subject: subject))
     }
 
     var body: some View {
@@ -16,7 +17,7 @@ struct SlideshowView: View {
             Color.black.ignoresSafeArea()
             switch model.phase {
             case .loading:
-                ProgressView("Finding \(model.animal.name) photos…")
+                ProgressView("Finding \(model.subject.name) photos…")
                     .controlSize(.large)
             case .ready:
                 slides
@@ -90,7 +91,7 @@ struct SlideshowView: View {
 
     private func failure(_ message: String) -> some View {
         ContentUnavailableView {
-            Label("Can't Load \(model.animal.name) Photos", systemImage: "wifi.slash")
+            Label("Can't Load \(model.subject.name) Photos", systemImage: "wifi.slash")
         } description: {
             Text(message)
         } actions: {
@@ -108,7 +109,7 @@ struct SlideshowView: View {
 
     private func advanceAfterDelay() async {
         guard model.isPlaying, model.phase == .ready else { return }
-        let interval = reduceMotion ? PlatformMetrics.slideshowInterval * 1.5 : PlatformMetrics.slideshowInterval
+        let interval = reduceMotion ? settings.slideInterval * 1.5 : settings.slideInterval
         try? await Task.sleep(for: interval)
         guard !Task.isCancelled else { return }
         model.next()

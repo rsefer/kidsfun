@@ -12,20 +12,20 @@ final class SlideshowModel {
     static let slideCountRange = 10...20
     static let prefetchDistance = 3
 
-    let animal: Animal
+    let subject: Subject
     private(set) var phase: Phase = .loading
-    private(set) var photos: [AnimalPhoto] = []
+    private(set) var photos: [SubjectPhoto] = []
     var index = 0
     var isPlaying = true
 
     private let client: WikipediaClient
 
-    init(animal: Animal, client: WikipediaClient = .shared) {
-        self.animal = animal
+    init(subject: Subject, client: WikipediaClient = .shared) {
+        self.subject = subject
         self.client = client
     }
 
-    var currentPhoto: AnimalPhoto? {
+    var currentPhoto: SubjectPhoto? {
         photos.indices.contains(index) ? photos[index] : nil
     }
 
@@ -33,7 +33,7 @@ final class SlideshowModel {
         guard photos.isEmpty else { return }
         phase = .loading
         do {
-            let pool = try await client.photoPool(for: animal)
+            let pool = try await client.photoPool(for: subject)
             var generator = SystemRandomNumberGenerator()
             photos = Self.selectSlides(from: pool, using: &generator)
             index = 0
@@ -45,7 +45,7 @@ final class SlideshowModel {
     }
 
     /// A random 10–20 photos from the pool (or all of it, if the pool is smaller).
-    static func selectSlides(from pool: [AnimalPhoto], using generator: inout some RandomNumberGenerator) -> [AnimalPhoto] {
+    static func selectSlides(from pool: [SubjectPhoto], using generator: inout some RandomNumberGenerator) -> [SubjectPhoto] {
         let count = Int.random(in: slideCountRange, using: &generator)
         return Array(pool.shuffled(using: &generator).prefix(count))
     }

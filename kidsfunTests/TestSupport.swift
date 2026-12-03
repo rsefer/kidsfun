@@ -19,9 +19,18 @@ nonisolated extension URLRequest {
     }
 }
 
+/// Collects values from concurrent `@Sendable` closures.
+nonisolated final class BatchRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recorded: [Int] = []
+
+    func record(_ size: Int) { lock.withLock { recorded.append(size) } }
+    var sizes: [Int] { lock.withLock { recorded } }
+}
+
 enum Fixtures {
-    static func photo(_ id: Int) -> AnimalPhoto {
-        AnimalPhoto(
+    static func photo(_ id: Int) -> SubjectPhoto {
+        SubjectPhoto(
             id: "File:Photo \(id).jpg",
             imageURL: URL(string: "https://upload.wikimedia.org/photo\(id).jpg")!,
             caption: "Photo \(id)", credit: nil, width: 1600, height: 1000

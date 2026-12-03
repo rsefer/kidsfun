@@ -8,6 +8,8 @@ enum PlatformMetrics {
     static let gridSpacing: CGFloat = 48
     static let screenPadding: CGFloat = 60
     static let cardCornerRadius: CGFloat = 28
+    static let sectionSpacing: CGFloat = 24
+    static let sectionHeadingFont = Font.title
     static let slideshowInterval: Duration = .seconds(8)
     #else
     static let gridMinimum: CGFloat = 150
@@ -15,6 +17,8 @@ enum PlatformMetrics {
     static let gridSpacing: CGFloat = 16
     static let screenPadding: CGFloat = 16
     static let cardCornerRadius: CGFloat = 22
+    static let sectionSpacing: CGFloat = 8
+    static let sectionHeadingFont = Font.title2
     static let slideshowInterval: Duration = .seconds(6)
     #endif
 }

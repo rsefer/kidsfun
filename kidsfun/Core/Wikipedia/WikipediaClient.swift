@@ -16,16 +16,20 @@ nonisolated enum WikipediaError: LocalizedError, Equatable {
 nonisolated struct WikipediaClient: Sendable {
     var transport: any HTTPTransport = WikimediaNetworking.makeSession()
     var endpoint = URL(string: "https://en.wikipedia.org/w/api.php")!
+    /// Commons categories live on Commons itself; Wikipedia's API only sees its own categories.
+    var commonsEndpoint = URL(string: "https://commons.wikimedia.org/w/api.php")!
 
     static let shared = WikipediaClient()
 
     /// Largest slide size requested; a standard Wikimedia thumbnail step.
     static let slideWidth = 1280
     static let leadWidth = 800
+    /// MediaWiki caps `pageimages` at 50 titles per request.
+    static let leadImageBatchSize = 50
     /// MediaWiki caps `imageinfo` with metadata at 50 titles per request.
     static let imageInfoBatchSize = 50
     static let maxCandidates = 100
-    /// If fewer photos than this mention the animal, off-topic photos are allowed back in to fill the pool.
+    /// If fewer photos than this mention the subject, off-topic photos are allowed back in to fill the pool.
     static let minimumRelevantPool = 10
 
     // MARK: Lead photos
@@ -33,6 +37,18 @@ nonisolated struct WikipediaClient: Sendable {
     /// Lead photo URL for each requested article title, following Wikipedia redirects.
     @concurrent
     func leadImages(for titles: [String]) async throws -> [String: URL] {
+        let batches = stride(from: 0, to: titles.count, by: Self.leadImageBatchSize).map {
+            Array(titles[$0..<min($0 + Self.leadImageBatchSize, titles.count)])
+        }
+        return try await withThrowingTaskGroup(of: [String: URL].self) { group in
+            for batch in batches {
+                group.addTask { try await self.leadImageBatch(for: batch) }
+            }
+            return try await group.reduce(into: [:]) { $0.merge($1) { first, _ in first } }
+        }
+    }
+
+    private func leadImageBatch(for titles: [String]) async throws -> [String: URL] {
         let response: QueryResponse = try await fetch([
             "prop": "pageimages", "piprop": "thumbnail", "pithumbsize": String(Self.leadWidth),
             "pilimit": "50", "redirects": "1", "titles": titles.joined(separator: "|"),
@@ -54,35 +70,65 @@ nonisolated struct WikipediaClient: Sendable {
         return result
     }
 
+    /// Thumbnail URL for each requested Commons file title ("File:Trexg.jpg").
+    @concurrent
+    func fileImages(for titles: [String]) async throws -> [String: URL] {
+        guard !titles.isEmpty else { return [:] }
+        let response: QueryResponse = try await fetch([
+            "prop": "imageinfo", "iiprop": "url", "iiurlwidth": String(Self.leadWidth), "titles": titles.joined(separator: "|"),
+        ])
+        let query = response.query
+        let urlsByTitle = Dictionary(
+            (query?.pages ?? []).compactMap { page in (page.imageinfo?.first).flatMap { $0.thumburl ?? $0.url }.map { (page.title, $0) } },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let normalized = Dictionary((query?.normalized ?? []).map { ($0.from, $0.to) }, uniquingKeysWith: { first, _ in first })
+        return Dictionary(uniqueKeysWithValues: titles.compactMap { title in
+            urlsByTitle[normalized[title] ?? title].map { (title, $0) }
+        })
+    }
+
     // MARK: Slideshow pool
 
-    /// Candidate photos for an animal: every suitable photograph from its articles, in a stable order
-    /// (so the underlying requests are cacheable). Callers pick a random subset.
+    /// Candidate photos for a subject: every suitable picture from its sources (Commons categories if it has
+    /// them, otherwise its articles), in a stable order (so the underlying requests are cacheable).
+    /// Callers pick a random subset.
     @concurrent
-    func photoPool(for animal: Animal) async throws -> [AnimalPhoto] {
+    func photoPool(for subject: Subject) async throws -> [SubjectPhoto] {
+        let fromCategories = !subject.commonsCategories.isEmpty
         let outcomes = await withTaskGroup(of: Result<[String], any Error>.self) { group in
-            for article in animal.articles {
-                group.addTask { await Result { try await self.fileTitles(inArticle: article) } }
+            if fromCategories {
+                for category in subject.commonsCategories {
+                    group.addTask { await Result { try await self.fileTitles(inCategory: category) } }
+                }
+            } else {
+                for article in subject.articles {
+                    group.addTask { await Result { try await self.fileTitles(inArticle: article) } }
+                }
             }
             return await group.reduce(into: []) { $0.append($1) }
         }
-        let titles = outcomes.flatMap { (try? $0.get()) ?? [] }
-        if titles.isEmpty, let failure = outcomes.compactMap({ $0.failure }).first {
+        if let failure = outcomes.compactMap({ $0.failure }).first, outcomes.allSatisfy({ $0.failure != nil }) {
             throw failure
         }
 
-        let candidates = Array(Set(titles).filter(Self.isLikelyPhoto).sorted().prefix(Self.maxCandidates))
+        let accepted = outcomes.map { Set((try? $0.get()) ?? []).filter(subject.style.accepts(fileTitle:)).sorted() }
+        // Each category gets an equal share of the cap, so a huge one can't crowd out the others.
+        let candidates = fromCategories
+            ? Array(Set(accepted.flatMap { $0.prefix(Self.maxCandidates / accepted.count) })).sorted()
+            : Array(Set(accepted.flatMap { $0 }).sorted().prefix(Self.maxCandidates))
         let batches = stride(from: 0, to: candidates.count, by: Self.imageInfoBatchSize).map {
             Array(candidates[$0..<min($0 + Self.imageInfoBatchSize, candidates.count)])
         }
-        let found = try await withThrowingTaskGroup(of: [(photo: AnimalPhoto, isRelevant: Bool)].self) { group in
+        let found = try await withThrowingTaskGroup(of: [(photo: SubjectPhoto, isRelevant: Bool)].self) { group in
             for batch in batches {
-                group.addTask { try await self.photos(forFileTitles: batch, keywords: animal.keywords) }
+                group.addTask { try await self.photos(forFileTitles: batch, subject: subject) }
             }
             return try await group.reduce(into: []) { $0 += $1 }
         }
+        // Curated categories are on topic by construction; article galleries need the keyword filter.
         let relevant = found.filter(\.isRelevant)
-        let chosen = relevant.count >= Self.minimumRelevantPool ? relevant : found
+        let chosen = fromCategories || relevant.count < Self.minimumRelevantPool ? found : relevant
         guard !chosen.isEmpty else { throw WikipediaError.noPhotos }
         return chosen.map(\.photo).sorted { $0.id < $1.id }
     }
@@ -95,7 +141,15 @@ nonisolated struct WikipediaClient: Sendable {
         return (response.query?.pages ?? []).flatMap { $0.images ?? [] }.map(\.title)
     }
 
-    private func photos(forFileTitles titles: [String], keywords: [String]) async throws -> [(photo: AnimalPhoto, isRelevant: Bool)] {
+    /// Titles of the files in a Commons category (a missing category is simply empty).
+    private func fileTitles(inCategory category: String) async throws -> [String] {
+        let response: QueryResponse = try await fetch([
+            "list": "categorymembers", "cmtitle": "Category:\(category)", "cmtype": "file", "cmlimit": "500",
+        ], endpoint: commonsEndpoint)
+        return (response.query?.categorymembers ?? []).map(\.title)
+    }
+
+    private func photos(forFileTitles titles: [String], subject: Subject) async throws -> [(photo: SubjectPhoto, isRelevant: Bool)] {
         let response: QueryResponse = try await fetch([
             "prop": "imageinfo",
             "iiprop": "url|size|mime|extmetadata",
@@ -104,14 +158,14 @@ nonisolated struct WikipediaClient: Sendable {
             "titles": titles.joined(separator: "|"),
         ])
         return (response.query?.pages ?? []).compactMap { page in
-            guard let info = page.imageinfo?.first, Self.isSuitable(info) else { return nil }
+            guard let info = page.imageinfo?.first, Self.isSuitable(info, style: subject.style) else { return nil }
             guard let url = info.thumburl ?? info.url else { return nil }
             let metadata = info.extmetadata ?? [:]
             let caption = CaptionFormatter.caption(
                 description: metadata["ImageDescription"]?.value,
                 objectName: metadata["ObjectName"]?.value ?? page.title.replacing("File:", with: "")
             )
-            let photo = AnimalPhoto(
+            let photo = SubjectPhoto(
                 id: page.title,
                 imageURL: url,
                 caption: caption,
@@ -123,37 +177,21 @@ nonisolated struct WikipediaClient: Sendable {
                 height: info.height ?? 0
             )
             let searchable = "\(page.title) \(caption)".lowercased()
-            return (photo, keywords.contains { searchable.contains($0) })
+            return (photo, subject.keywords.contains { searchable.contains($0) })
         }
     }
 
     // MARK: Filtering
 
-    /// Words that mark non-photographs (maps, diagrams, old prints, icons) in Commons file names.
-    private static let blockedNameFragments = [
-        "map", "range", "distribution", "distibución", "diagram", "chart", "graph", "skeleton", "skull",
-        "fossil", "evolution", "phylogen", "cladogram", "taxonomy", "illustration", "drawing", "engraving",
-        "painting", "poster", "stamp", "coin", "logo", "icon", "flag", "symbol", "silhouette", "status",
-        "commons", "wiki", "army", "enlist", "plate", "lithograph", "sketch", "cartoon",
-        "relief", "sculpture", "statue", "mosaic", "carving", "tapestry", "manuscript", "medieval",
-        "assyrian", "ashurbanipal", "heraldry", "emblem", "coat of arms", "bronze", "mural", "fresco",
-    ]
-
-    static func isLikelyPhoto(_ fileTitle: String) -> Bool {
-        let name = fileTitle.lowercased()
-        guard name.hasSuffix(".jpg") || name.hasSuffix(".jpeg") else { return false }
-        return !blockedNameFragments.contains { name.contains($0) }
-    }
-
-    /// Big enough to look good full screen.
-    static func isSuitable(_ info: QueryResponse.ImageInfo) -> Bool {
-        guard info.mime == "image/jpeg", let width = info.width, let height = info.height else { return false }
+    /// Right kind of image, and big enough to look good full screen.
+    static func isSuitable(_ info: QueryResponse.ImageInfo, style: PhotoStyle) -> Bool {
+        guard style.accepts(mimeType: info.mime), let width = info.width, let height = info.height else { return false }
         return min(width, height) >= 480 && max(width, height) >= 800
     }
 
     // MARK: Transport
 
-    private func fetch<Response: Decodable>(_ parameters: [String: String]) async throws -> Response {
+    private func fetch<Response: Decodable>(_ parameters: [String: String], endpoint: URL? = nil) async throws -> Response {
         var parameters = parameters
         parameters["action"] = "query"
         parameters["format"] = "json"
@@ -162,7 +200,7 @@ nonisolated struct WikipediaClient: Sendable {
         parameters["maxage"] = "86400"
         parameters["smaxage"] = "86400"
 
-        var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: false)!
+        var components = URLComponents(url: endpoint ?? self.endpoint, resolvingAgainstBaseURL: false)!
         // Sorted so identical queries produce identical URLs (and cache keys).
         components.queryItems = parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         var request = URLRequest(url: components.url!)

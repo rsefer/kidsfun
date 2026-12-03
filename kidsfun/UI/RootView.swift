@@ -1,12 +1,29 @@
 import SwiftUI
 
+/// Main navigation: a tab bar (Liquid Glass on iPhone and iPad, top bar on Apple TV) with Photos and Settings.
 struct RootView: View {
-    @State private var mode = FunMode.default
+    private enum Tab: Hashable {
+        case photos, settings
+    }
+
+    @State private var selection = Tab.photos
+    @State private var settings = AppSettings()
+    @State private var settingsLock = SettingsLock()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        switch mode {
-        case .photos:
-            PhotosHomeView()
+        TabView(selection: $selection) {
+            SwiftUI.Tab(String(localized: FunMode.photos.title), systemImage: FunMode.photos.systemImage, value: Tab.photos) {
+                PhotosHomeView()
+            }
+            SwiftUI.Tab("Settings", systemImage: "gearshape", value: Tab.settings) {
+                SettingsView()
+            }
+        }
+        .environment(settings)
+        .environment(settingsLock)
+        .onChange(of: scenePhase) {
+            if scenePhase == .background { settingsLock.lock() }
         }
     }
 }

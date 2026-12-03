@@ -4,7 +4,8 @@ import SwiftUI
 
 /// One slide: the photo, scaled to fit, with its caption at the bottom.
 struct SlideView: View {
-    let photo: AnimalPhoto
+    let photo: SubjectPhoto
+    @Environment(AppSettings.self) private var settings
     @State private var loadFailed = false
     @State private var attempt = 0
 
@@ -30,7 +31,9 @@ struct SlideView: View {
             if loadFailed {
                 retryButton
             }
-            CaptionBar(photo: photo)
+            if settings.showsCaptions {
+                CaptionBar(photo: photo)
+            }
         }
     }
 

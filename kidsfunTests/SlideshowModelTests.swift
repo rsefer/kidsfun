@@ -40,7 +40,7 @@ struct SlideshowModelTests {
                 : #"{"query": {"pages": [\#(pool)]}}"#
             return Data(body.utf8)
         })
-        let model = SlideshowModel(animal: Animal(name: "Lion", articles: ["Lion"]), client: client)
+        let model = SlideshowModel(subject: Subject(name: "Lion", articles: ["Lion"]), client: client)
         await model.load()
 
         #expect(model.phase == .ready)
@@ -54,7 +54,7 @@ struct SlideshowModelTests {
 
     @Test func reportsFailure() async {
         let client = WikipediaClient(transport: StubTransport { _ in throw WikipediaError.badStatus(503) })
-        let model = SlideshowModel(animal: Animal(name: "Lion", articles: ["Lion"]), client: client)
+        let model = SlideshowModel(subject: Subject(name: "Lion", articles: ["Lion"]), client: client)
         await model.load()
         #expect(model.phase == .failed(WikipediaError.badStatus(503).localizedDescription))
     }

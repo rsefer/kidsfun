@@ -9,8 +9,8 @@ help:
 		'make install        Install on the iPhone, then the Apple TV; attempt both even on failure' \
 		'make dev            Watch edits, rebuild, and relaunch in the configured iOS simulator' \
 		'make dev-tv         Watch edits, rebuild, and relaunch in the configured Apple TV simulator' \
-		'make install-iphone Build, install, and launch on the configured iPhone' \
-		'make install-appletv Build, install, and launch on the configured Apple TV' \
+		'make install-iphone Build, install, and launch on every configured iPhone (DEVICE_ID, comma-separated)' \
+		'make install-appletv Build, install, and launch on every configured Apple TV (TV_DEVICE_ID, comma-separated)' \
 		'make install-simulator SIMULATOR_ID=<UDID>  Build, install, and launch in the iOS Simulator' \
 		'make install-tv-simulator TV_SIMULATOR_ID=<UDID>  Build, install, and launch in the Apple TV Simulator' \
 		'make simulators     List available simulators and their identifiers' \

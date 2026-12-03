@@ -28,4 +28,16 @@ enum ImagePipeline {
         guard !urls.isEmpty else { return }
         ImagePrefetcher(urls: urls).start()
     }
+
+    /// Bytes of photos saved on disk.
+    static func diskCacheSize() async -> Int64 {
+        Int64((try? await ImageCache.default.diskStorageSize) ?? 0)
+    }
+
+    static func clearCache() async {
+        ImageCache.default.clearMemoryCache()
+        await withCheckedContinuation { continuation in
+            ImageCache.default.clearDiskCache { continuation.resume() }
+        }
+    }
 }

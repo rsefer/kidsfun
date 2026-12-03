@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 # Reads DEVICE_ID, SIMULATOR_ID, TV_DEVICE_ID and TV_SIMULATOR_ID from a .env file without
-# executing it. Values already set in the environment win.
+# executing it. Values already set in the environment win. DEVICE_ID and TV_DEVICE_ID may list several
+# comma-separated identifiers.
 load_device_env() {
   local config_path="$1"
   local line=""
@@ -22,7 +23,7 @@ load_device_env() {
     if [[ "$line" =~ ^[[:space:]]*$ || "$line" =~ ^[[:space:]]*# ]]; then
       continue
     fi
-    if [[ "$line" =~ ^(DEVICE_ID|SIMULATOR_ID|TV_DEVICE_ID|TV_SIMULATOR_ID)=([[:xdigit:]-]*)$ ]]; then
+    if [[ "$line" =~ ^(DEVICE_ID|SIMULATOR_ID|TV_DEVICE_ID|TV_SIMULATOR_ID)=([[:xdigit:],-]*)$ ]]; then
       key="${BASH_REMATCH[1]}"
       value="${BASH_REMATCH[2]}"
       [[ "$seen" == *" $key "* ]] && continue

@@ -1,7 +1,7 @@
 import Foundation
 
 /// One Wikipedia/Commons photo shown as a slide.
-nonisolated struct AnimalPhoto: Identifiable, Hashable, Sendable {
+nonisolated struct SubjectPhoto: Identifiable, Hashable, Sendable {
     /// Commons file title, e.g. "File:Gorilla 036.jpg".
     let id: String
     let imageURL: URL
