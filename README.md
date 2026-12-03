@@ -47,6 +47,8 @@ Every game runs inside `GameContainer`, whose Close button (and the Menu button 
   says its name when it appears and when tapped.
 * **Counting**: one to ten stars, hearts, leaves, fish, moons or drops. Each tap counts one aloud and shows its number;
   when all are counted it says the total ("nine fish").
+* **Puzzles**: a photo cut into four pieces with one missing, and two pieces to pick from (the wrong one is from
+  another picture). One tap fills the gap and says the name; a wrong tap just wiggles. Nothing to drag.
 
 ## Navigation and Settings
 

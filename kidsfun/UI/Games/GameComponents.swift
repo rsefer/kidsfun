@@ -25,25 +25,32 @@ struct SubjectGameHost<Content: View>: View {
     }
 }
 
-/// A subject's lead photo, large and rounded.
-struct GamePhoto: View {
+/// A subject's lead photo filling whatever space it's given (cropped to fit, no rounding).
+struct GameImage: View {
     let subject: Subject
     @Environment(PhotoCatalog.self) private var catalog
 
     var body: some View {
+        if let url = catalog.leadImages[subject.id] {
+            KFImage(url)
+                .placeholder { PhotoPlaceholder() }
+                .fade(duration: 0.25)
+                .resizable()
+                .scaledToFill()
+        } else {
+            PhotoPlaceholder()
+        }
+    }
+}
+
+/// A subject's lead photo, large and rounded.
+struct GamePhoto: View {
+    let subject: Subject
+
+    var body: some View {
         Color.clear
             .aspectRatio(4 / 3, contentMode: .fit)
-            .overlay {
-                if let url = catalog.leadImages[subject.id] {
-                    KFImage(url)
-                        .placeholder { PhotoPlaceholder() }
-                        .fade(duration: 0.25)
-                        .resizable()
-                        .scaledToFill()
-                } else {
-                    PhotoPlaceholder()
-                }
-            }
+            .overlay { GameImage(subject: subject) }
             .background(.white)
             .clipShape(.rect(cornerRadius: PlatformMetrics.cardCornerRadius * 1.5))
     }
