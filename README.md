@@ -43,6 +43,8 @@ Every game runs inside `GameContainer`, whose Close button (and the Menu button 
   what was tapped; the right one gets a soft green outline and the arrow. No score.
 * **ABCs**: A to Z, each letter with a picture from any category that starts with it ("A is for Airplane"). Letters
   nothing starts with (currently I, K, Q, X, Y) are skipped. Tap the picture to hear it again; the arrow moves on.
+* **Colors**: one big swatch at a time (red, orange, yellow, green, blue, purple, pink, brown, black, white) that
+  says its name when it appears and when tapped.
 
 ## Navigation and Settings
 
