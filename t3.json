@@ -4,6 +4,10 @@
     {
       "name": "Install on Main iPhone",
       "command": "make install-iphone"
-    }
+    },
+		{
+			"name": "Install on Apple TVs",
+			"command": "make install-appletv"
+		}
   ]
 }
