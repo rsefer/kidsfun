@@ -2,18 +2,21 @@ import Testing
 @testable import KidsFun
 
 struct PuzzleRoundTests {
-    private let subjects = ["Lion", "Tiger", "Zebra"].map { Subject(name: $0, articles: [$0]) }
+    private let subjects = ["Lion", "Tiger", "Zebra", "Bear", "Fox"].map { Subject(name: $0, articles: [$0]) }
 
-    @Test func offersTheMissingPieceAndAMatchingShapedDecoyFromAnotherPicture() {
+    @Test func offersTheMissingPieceAndMatchingShapedDecoysFromOtherPictures() {
         for seed in UInt64(1)...40 {
             var generator = SeededGenerator(seed: seed)
             let round = PuzzleRound.make(subject: subjects[0], from: subjects, using: &generator)
-            #expect(round.choices.count == 2)
+            #expect(round.choices.count >= 4)
             #expect(round.choices.contains(round.missing))
-            let decoy = round.choices.first { $0 != round.missing }
-            #expect(decoy?.subject != subjects[0])
-            #expect(decoy?.row == round.missing.row)
-            #expect(decoy?.column == round.missing.column)
+            let decoys = round.choices.filter { $0 != round.missing }
+            #expect(Set(decoys.map(\.subject)).count == decoys.count)
+            for decoy in decoys {
+                #expect(decoy.subject != subjects[0])
+                #expect(decoy.row == round.missing.row)
+                #expect(decoy.column == round.missing.column)
+            }
             #expect((0..<PuzzleRound.size).contains(round.missing.row))
             #expect((0..<PuzzleRound.size).contains(round.missing.column))
         }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A picture with one piece missing and two pieces to pick from. One tap on the right one fills the gap; a wrong
+/// A picture with one piece missing and four pieces to pick from. One tap on the right one fills the gap; a wrong
 /// one just wiggles. Nothing to drag.
 struct PuzzleGame: View {
     let subjects: [Subject]
@@ -34,7 +34,7 @@ struct PuzzleGame: View {
         GeometryReader { proxy in
             let width = min(proxy.size.width, maxBoardWidth)
             let layout = PuzzleLayout(width: width)
-            let choiceLayout = PuzzleLayout(fittingTwoPiecesIn: width, gap: gap)
+            let choiceLayout = choiceLayout(boardWidth: width, availableHeight: proxy.size.height - layout.board.height)
             VStack(spacing: 28) {
                 Spacer(minLength: 0)
                 if let round {
@@ -91,8 +91,22 @@ struct PuzzleGame: View {
         .frame(width: layout.board.width, height: layout.board.height, alignment: .topLeading)
     }
 
+    /// Pieces go in one row when there's room for it, otherwise two rows, sized to fit the space below the board.
+    private func choiceLayout(boardWidth: CGFloat, availableHeight: CGFloat) -> PuzzleLayout {
+        let oneRow = PuzzleLayout(perRow: PuzzleRound.choiceCount, in: boardWidth, gap: gap)
+        if oneRow.paddedCell.width >= 110 { return oneRow }
+        let columns = PuzzleRound.choiceCount / 2
+        let twoRows = PuzzleLayout(perRow: columns, in: boardWidth, gap: gap)
+        // Leave room for the arrow and the spacing around the board.
+        let heightBudget = max(availableHeight - 180, 0)
+        let rowHeight = (heightBudget - gap) / 2
+        guard rowHeight > 0, twoRows.paddedCell.height > rowHeight else { return twoRows }
+        return PuzzleLayout(width: twoRows.board.width * rowHeight / twoRows.paddedCell.height)
+    }
+
     private func choices(for round: PuzzleRound, layout: PuzzleLayout) -> some View {
-        HStack(spacing: gap) {
+        let columns = Array(repeating: GridItem(.fixed(layout.paddedCell.width), spacing: gap), count: layout.piecesPerRow)
+        return LazyVGrid(columns: columns, spacing: gap) {
             ForEach(round.choices) { piece in
                 Button { choose(piece, in: round) } label: {
                     PuzzlePieceView(piece: piece, layout: layout)
@@ -104,6 +118,7 @@ struct PuzzleGame: View {
                 .accessibilityLabel("Puzzle piece")
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
     private func choose(_ piece: PuzzlePiece, in round: PuzzleRound) {
@@ -132,16 +147,18 @@ struct PuzzleGame: View {
 private struct PuzzleLayout {
     let board: CGSize
     let cell: CGSize
+    var piecesPerRow = 2
 
     init(width: CGFloat) {
         board = CGSize(width: width, height: width * 3 / 4)
         cell = CGSize(width: width / 2, height: width * 3 / 8)
     }
 
-    /// A layout whose two padded pieces side by side, with `gap` between, fill `width`.
-    init(fittingTwoPiecesIn width: CGFloat, gap: CGFloat) {
-        // Two padded pieces are 2 × (w/2 + 2 × 0.25 × 0.375w) wide, i.e. 1.375w.
-        self.init(width: (width - gap) / 1.375)
+    /// A layout whose `perRow` padded pieces side by side, with `gap` between, fill `width`.
+    init(perRow: Int, in width: CGFloat, gap: CGFloat) {
+        // A padded piece is w/2 + 2 × 0.25 × 0.375w wide, i.e. 0.6875w.
+        self.init(width: (width - gap * CGFloat(perRow - 1)) / (0.6875 * CGFloat(perRow)))
+        piecesPerRow = perRow
     }
 
     var unit: CGFloat { min(cell.width, cell.height) }

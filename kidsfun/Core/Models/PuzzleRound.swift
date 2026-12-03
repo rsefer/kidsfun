@@ -9,10 +9,11 @@ nonisolated struct PuzzlePiece: Hashable, Identifiable, Sendable {
     var id: String { "\(subject.id)-\(row)-\(column)" }
 }
 
-/// One round of the picture puzzle: a 2×2 picture with one piece missing, and two pieces to choose from. The wrong
-/// piece comes from a different picture, so it never fits by accident.
+/// One round of the picture puzzle: a 2×2 picture with one piece missing, and several pieces to choose from. The wrong
+/// pieces each come from a different picture, so none fits by accident.
 nonisolated struct PuzzleRound: Equatable {
     static let size = 2
+    static let choiceCount = 4
 
     let subject: Subject
     let missing: PuzzlePiece
@@ -22,9 +23,10 @@ nonisolated struct PuzzleRound: Equatable {
         let row = Int.random(in: 0..<size, using: &generator)
         let column = Int.random(in: 0..<size, using: &generator)
         let missing = PuzzlePiece(subject: subject, row: row, column: column)
-        let decoy = subjects.filter { $0 != subject }.randomElement(using: &generator) ?? subject
-        let wrong = PuzzlePiece(subject: decoy, row: row, column: column)
-        return PuzzleRound(subject: subject, missing: missing, choices: [missing, wrong].shuffled(using: &generator))
+        var decoys = subjects.filter { $0 != subject }.shuffled(using: &generator).prefix(choiceCount - 1)
+            .map { PuzzlePiece(subject: $0, row: row, column: column) }
+        if decoys.isEmpty { decoys = [PuzzlePiece(subject: subject, row: row, column: (column + 1) % size)] }
+        return PuzzleRound(subject: subject, missing: missing, choices: ([missing] + decoys).shuffled(using: &generator))
     }
 
     static func make(subject: Subject, from subjects: [Subject]) -> PuzzleRound {
