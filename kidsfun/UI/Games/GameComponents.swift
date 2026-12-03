@@ -75,11 +75,11 @@ struct GameNextButton: View {
 }
 
 /// Hands Apple TV's focus to `value` once the view has updated: a view that is hidden or disabled can't take it yet,
-/// and focus is otherwise lost when the focused view disappears.
+/// and focus is otherwise lost when the focused view disappears. Pass a longer `delay` when views leave with an animation.
 @MainActor
-func moveFocus<Value: Hashable>(_ focus: FocusState<Value?>.Binding, to value: Value?) {
+func moveFocus<Value: Hashable>(_ focus: FocusState<Value?>.Binding, to value: Value?, delay: Duration = .milliseconds(150)) {
     Task {
-        try? await Task.sleep(for: .milliseconds(150))
+        try? await Task.sleep(for: delay)
         focus.wrappedValue = value
     }
 }

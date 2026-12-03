@@ -32,7 +32,9 @@ struct PuzzleGame: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let layout = PuzzleLayout(width: min(proxy.size.width, maxBoardWidth), gap: gap)
+            let width = min(proxy.size.width, maxBoardWidth)
+            let layout = PuzzleLayout(width: width)
+            let choiceLayout = PuzzleLayout(fittingTwoPiecesIn: width, gap: gap)
             VStack(spacing: 28) {
                 Spacer(minLength: 0)
                 if let round {
@@ -43,7 +45,7 @@ struct PuzzleGame: View {
                             .minimumScaleFactor(0.5)
                             .lineLimit(1)
                     } else {
-                        choices(for: round, layout: layout)
+                        choices(for: round, layout: choiceLayout)
                     }
                 }
                 Spacer()
@@ -60,22 +62,33 @@ struct PuzzleGame: View {
         }
     }
 
+    /// The picture with no gaps: pieces sit edge to edge and the missing one shows as a piece-shaped hole.
     private func board(for round: PuzzleRound, layout: PuzzleLayout) -> some View {
-        VStack(spacing: gap) {
+        let missing = round.missing
+        let hole = JigsawShape(edges: .piece(row: missing.row, column: missing.column), unit: layout.unit)
+        return ZStack(alignment: .topLeading) {
+            if !isSolved {
+                hole.fill(.secondary.opacity(0.12))
+                    .frame(width: layout.paddedCell.width, height: layout.paddedCell.height)
+                    .offset(layout.origin(row: missing.row, column: missing.column))
+            }
             ForEach(0..<PuzzleRound.size, id: \.self) { row in
-                HStack(spacing: gap) {
-                    ForEach(0..<PuzzleRound.size, id: \.self) { column in
-                        if row == round.missing.row && column == round.missing.column && !isSolved {
-                            RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 4, dash: [10, 8]))
-                                .frame(width: layout.cell.width, height: layout.cell.height)
-                        } else {
-                            PuzzlePieceView(piece: PuzzlePiece(subject: round.subject, row: row, column: column), layout: layout)
-                        }
+                ForEach(0..<PuzzleRound.size, id: \.self) { column in
+                    if isSolved || row != missing.row || column != missing.column {
+                        PuzzlePieceView(piece: PuzzlePiece(subject: round.subject, row: row, column: column), layout: layout)
+                            .allowsHitTesting(false)
+                            .offset(layout.origin(row: row, column: column))
                     }
                 }
             }
+            if !isSolved {
+                hole.stroke(.secondary.opacity(0.6), style: StrokeStyle(lineWidth: 4, lineJoin: .round, dash: [10, 8]))
+                    .frame(width: layout.paddedCell.width, height: layout.paddedCell.height)
+                    .offset(layout.origin(row: missing.row, column: missing.column))
+                    .allowsHitTesting(false)
+            }
         }
+        .frame(width: layout.board.width, height: layout.board.height, alignment: .topLeading)
     }
 
     private func choices(for round: PuzzleRound, layout: PuzzleLayout) -> some View {
@@ -84,7 +97,8 @@ struct PuzzleGame: View {
                 Button { choose(piece, in: round) } label: {
                     PuzzlePieceView(piece: piece, layout: layout)
                 }
-                .cardButtonStyle()
+                // The card style would clip the tabs and draw a rectangle behind the piece.
+                .buttonStyle(PieceButtonStyle())
                 .focused($focus, equals: .piece(piece.id))
                 .wiggle(trigger: wiggles[piece.id, default: 0])
                 .accessibilityLabel("Puzzle piece")
@@ -95,7 +109,8 @@ struct PuzzleGame: View {
     private func choose(_ piece: PuzzlePiece, in round: PuzzleRound) {
         if piece == round.missing {
             withAnimation(reduceMotion ? nil : .smooth(duration: 0.4)) { isSolved = true }
-            moveFocus($focus, to: .next)
+            // The chosen pieces fade out over the animation; focus has to wait until they're gone.
+            moveFocus($focus, to: .next, delay: .milliseconds(600))
             Task { await speaker.say(round.subject.spokenName) }
         } else {
             wiggles[piece.id, default: 0] += 1
@@ -112,25 +127,40 @@ struct PuzzleGame: View {
     }
 }
 
-/// Sizes for a 2×2 picture: the whole board and each cell (the gaps sit between cells).
+/// Sizes for a 2×2 picture: the whole board and each cell. Pieces are drawn in a frame one tab-depth larger than their
+/// cell on every side, so the tabs have room.
 private struct PuzzleLayout {
     let board: CGSize
     let cell: CGSize
-    let gap: CGFloat
 
-    init(width: CGFloat, gap: CGFloat) {
-        self.gap = gap
+    init(width: CGFloat) {
         board = CGSize(width: width, height: width * 3 / 4)
-        cell = CGSize(width: (width - gap) / 2, height: (width * 3 / 4 - gap) / 2)
+        cell = CGSize(width: width / 2, height: width * 3 / 8)
+    }
+
+    /// A layout whose two padded pieces side by side, with `gap` between, fill `width`.
+    init(fittingTwoPiecesIn width: CGFloat, gap: CGFloat) {
+        // Two padded pieces are 2 × (w/2 + 2 × 0.25 × 0.375w) wide, i.e. 1.375w.
+        self.init(width: (width - gap) / 1.375)
+    }
+
+    var unit: CGFloat { min(cell.width, cell.height) }
+    var padding: CGFloat { JigsawShape.padding(unit: unit) }
+    var paddedCell: CGSize { CGSize(width: cell.width + 2 * padding, height: cell.height + 2 * padding) }
+
+    /// Where a piece's padded frame starts within the board.
+    func origin(row: Int, column: Int) -> CGSize {
+        CGSize(width: CGFloat(column) * cell.width - padding, height: CGFloat(row) * cell.height - padding)
     }
 }
 
-/// One quarter of a subject's photo.
+/// One quarter of a subject's photo, cut like a jigsaw piece.
 private struct PuzzlePieceView: View {
     let piece: PuzzlePiece
     let layout: PuzzleLayout
 
     var body: some View {
+        let shape = JigsawShape(edges: .piece(row: piece.row, column: piece.column), unit: layout.unit)
         GameImage(subject: piece.subject)
             .frame(width: layout.board.width, height: layout.board.height)
             .background(.white)
@@ -138,11 +168,34 @@ private struct PuzzlePieceView: View {
             // The full photo is laid out behind each piece and shifted; it must not catch taps meant for a neighbor.
             .allowsHitTesting(false)
             .offset(
-                x: -CGFloat(piece.column) * (layout.cell.width + layout.gap),
-                y: -CGFloat(piece.row) * (layout.cell.height + layout.gap)
+                x: layout.padding - CGFloat(piece.column) * layout.cell.width,
+                y: layout.padding - CGFloat(piece.row) * layout.cell.height
             )
-            .frame(width: layout.cell.width, height: layout.cell.height, alignment: .topLeading)
-            .clipShape(.rect(cornerRadius: 12))
-            .contentShape(.rect(cornerRadius: 12))
+            .frame(width: layout.paddedCell.width, height: layout.paddedCell.height, alignment: .topLeading)
+            .clipShape(shape)
+            .overlay { shape.stroke(.white.opacity(0.7), lineWidth: 1.5) }
+            .contentShape(.interaction, shape)
+            .contentShape(.hoverEffect, shape)
+    }
+}
+
+/// Lifts a piece when it's focused (Apple TV) or pressed, following its outline rather than a rectangle behind it.
+private struct PieceButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        PieceLabel(configuration: configuration)
+    }
+
+    private struct PieceLabel: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.isFocused) private var isFocused
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        var body: some View {
+            configuration.label
+                .scaleEffect(isFocused ? 1.1 : configuration.isPressed ? 0.96 : 1)
+                .shadow(color: .black.opacity(isFocused ? 0.45 : 0), radius: 18, y: 10)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: isFocused)
+                .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: configuration.isPressed)
+        }
     }
 }

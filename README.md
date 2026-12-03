@@ -57,8 +57,8 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
   gets the soft green outline and the arrow. Taps are forgiving: small parts (nose, eyes, mouth, ears, hands, knees, feet) respond within a thumb-sized area, and knees and feet count as legs, hands as arms, and any face part as the head. The figure lives in `Core/Models/BodyFigure.swift` as a list of regions.
 * **Counting**: one to ten stars, hearts, leaves, fish, moons or drops. Each tap counts one aloud and shows its number;
   when all are counted it says the total ("nine fish").
-* **Puzzles**: a photo cut into four pieces with one missing, and two pieces to pick from (the wrong one is from
-  another picture). One tap fills the gap and says the name; a wrong tap just wiggles. Nothing to drag.
+* **Puzzles**: a photo cut into four jigsaw pieces (no gaps, with knobs and sockets where they meet) with one missing,
+  and two pieces to pick from (the wrong one is from another picture). One tap fills the gap and says the name; a wrong tap just wiggles. Nothing to drag.
 * **Tracing**: a big letter (A–Z and a–z) or number (0–9) to trace with a finger. Each glyph is a hand-drawn set of strokes
   (`TraceGlyph`); the path fills in as it's followed, numbered green dots mark where each stroke starts, and wandering
   off or lifting just pauses it. "Show me" draws the strokes in order. VoiceOver gets a "Finish tracing" action. Apple TV
