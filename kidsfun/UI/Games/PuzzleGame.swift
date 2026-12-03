@@ -135,11 +135,14 @@ private struct PuzzlePieceView: View {
             .frame(width: layout.board.width, height: layout.board.height)
             .background(.white)
             .clipped()
+            // The full photo is laid out behind each piece and shifted; it must not catch taps meant for a neighbor.
+            .allowsHitTesting(false)
             .offset(
                 x: -CGFloat(piece.column) * (layout.cell.width + layout.gap),
                 y: -CGFloat(piece.row) * (layout.cell.height + layout.gap)
             )
             .frame(width: layout.cell.width, height: layout.cell.height, alignment: .topLeading)
             .clipShape(.rect(cornerRadius: 12))
+            .contentShape(.rect(cornerRadius: 12))
     }
 }
