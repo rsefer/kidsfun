@@ -23,6 +23,17 @@ final class PhotoCatalog {
 
     private var subjects: [Subject] { categories.flatMap(\.subjects) }
 
+    /// Subjects that have a lead photo, which the games draw their pictures from.
+    var gameSubjects: [Subject] {
+        subjects.filter { leadImages[$0.id] != nil }
+    }
+
+    /// Loads the lead photos unless they're already here (the Games tab uses this; Photos pulls to refresh).
+    func loadIfNeeded() async {
+        guard leadImages.isEmpty else { return }
+        await load()
+    }
+
     func load() async {
         guard !isLoading else { return }
         isLoading = true

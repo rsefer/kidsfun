@@ -53,6 +53,15 @@ private struct SettingsForm: View {
             }
 
             Section {
+                Toggle("Parent Gate to Leave Games", isOn: $settings.requiresParentGate)
+                Toggle("Speak Aloud", isOn: $settings.speaksAloud)
+            } header: {
+                Text("Games")
+            } footer: {
+                Text("The parent gate asks a grown-up question before a game can be closed.")
+            }
+
+            Section {
                 ForEach(PhotoCategory.all) { category in
                     Toggle(category.title, isOn: Binding(
                         get: { settings.isVisible(category) },

@@ -15,6 +15,8 @@ struct AppSettingsTests {
         #expect(settings.slideInterval == PlatformMetrics.slideshowInterval)
         #expect(settings.showsCaptions)
         #expect(settings.hiddenCategories.isEmpty)
+        #expect(settings.requiresParentGate, "the parent gate is on unless a grown-up turns it off")
+        #expect(settings.speaksAloud)
     }
 
     @Test func persistsChanges() {
@@ -29,6 +31,17 @@ struct AppSettingsTests {
         #expect(!reloaded.showsCaptions)
         #expect(!reloaded.isVisible(.dinosaurs))
         #expect(reloaded.isVisible(.animals))
+    }
+
+    @Test func persistsGameSettings() {
+        let defaults = makeDefaults()
+        let settings = AppSettings(defaults: defaults)
+        settings.requiresParentGate = false
+        settings.speaksAloud = false
+
+        let reloaded = AppSettings(defaults: defaults)
+        #expect(!reloaded.requiresParentGate)
+        #expect(!reloaded.speaksAloud)
     }
 
     @Test func atLeastOneCategoryStaysVisible() {

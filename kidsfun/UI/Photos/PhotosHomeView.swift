@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The default screen: a headed, searchable grid of subjects per category. Tapping one starts its slideshow; a heading's Play All mixes the whole category.
 struct PhotosHomeView: View {
-    @State private var catalog = PhotoCatalog()
+    @Environment(PhotoCatalog.self) private var catalog
     /// Owned by `RootView` so a link (e.g. from the Top Shelf) can open a slideshow too.
     @Binding var selectedSource: SlideshowSource?
     @State private var searchText = ""
@@ -65,4 +65,5 @@ struct PhotosHomeView: View {
 #Preview {
     PhotosHomeView(selectedSource: .constant(nil))
         .environment(AppSettings())
+        .environment(PhotoCatalog())
 }
