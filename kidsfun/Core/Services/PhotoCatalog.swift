@@ -28,15 +28,7 @@ final class PhotoCatalog {
         isLoading = true
         defer { isLoading = false }
         do {
-            // Subjects with a curated lead file use it; the rest use their article's lead photo.
-            let curated = subjects.filter { $0.leadFile != nil }
-            async let urlsByArticle = client.leadImages(for: subjects.filter { $0.leadFile == nil }.map(\.leadArticle))
-            async let urlsByFile = client.fileImages(for: curated.compactMap(\.leadFile))
-            let (articleURLs, fileURLs) = try await (urlsByArticle, urlsByFile)
-            leadImages = Dictionary(uniqueKeysWithValues: subjects.compactMap { subject in
-                let url = subject.leadFile.map { fileURLs[$0] } ?? articleURLs[subject.leadArticle]
-                return url.map { (subject.id, $0) }
-            })
+            leadImages = try await client.leadImages(for: subjects)
             failureMessage = nil
             ImagePipeline.prefetch(Array(leadImages.values))
         } catch {

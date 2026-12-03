@@ -33,10 +33,10 @@ struct AppSettingsTests {
 
     @Test func atLeastOneCategoryStaysVisible() {
         let settings = AppSettings(defaults: makeDefaults())
-        settings.setVisible(.animals, false, among: PhotoCategory.all)
-        settings.setVisible(.dinosaurs, false, among: PhotoCategory.all)
-        #expect(settings.isVisible(.dinosaurs))
-        #expect(!settings.isVisible(.animals))
+        for category in PhotoCategory.all {
+            settings.setVisible(category, false, among: PhotoCategory.all)
+        }
+        #expect(PhotoCategory.all.filter(settings.isVisible).map(\.title) == [PhotoCategory.all.last!.title])
     }
 
     @Test func ignoresUnsupportedStoredDurations() {

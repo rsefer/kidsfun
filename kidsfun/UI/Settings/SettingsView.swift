@@ -72,7 +72,7 @@ private struct SettingsForm: View {
 
             Section("About") {
                 LabeledContent("Version", value: Bundle.main.versionDescription)
-                Text("Photos and captions come from Wikipedia and Wikimedia Commons. Each photo's credit and license are shown with it.")
+                Text("Photos and captions come from Wikipedia and Wikimedia Commons. Each photo's photographer is credited with it.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

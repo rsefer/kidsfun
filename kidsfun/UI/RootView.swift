@@ -7,6 +7,7 @@ struct RootView: View {
     }
 
     @State private var selection = Tab.photos
+    @State private var selectedSource: SlideshowSource?
     @State private var settings = AppSettings()
     @State private var settingsLock = SettingsLock()
     @Environment(\.scenePhase) private var scenePhase
@@ -14,7 +15,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $selection) {
             SwiftUI.Tab(String(localized: FunMode.photos.title), systemImage: FunMode.photos.systemImage, value: Tab.photos) {
-                PhotosHomeView()
+                PhotosHomeView(selectedSource: $selectedSource)
             }
             SwiftUI.Tab("Settings", systemImage: "gearshape", value: Tab.settings) {
                 SettingsView()
@@ -22,6 +23,11 @@ struct RootView: View {
         }
         .environment(settings)
         .environment(settingsLock)
+        .onOpenURL { url in
+            guard let subject = DeepLink.subject(from: url) else { return }
+            selection = .photos
+            selectedSource = .subject(subject)
+        }
         .onChange(of: scenePhase) {
             if scenePhase == .background { settingsLock.lock() }
         }

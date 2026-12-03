@@ -68,6 +68,11 @@ install_on() {
     return 1
   fi
 
+  if xcrun devicectl list devices 2>/dev/null | grep "$device" | grep -q 'no DDI'; then
+    echo "The $LABEL ($device) is still preparing for development (first connection). Keep it awake and try again in a minute or two." >&2
+    return 1
+  fi
+
   echo "Building $LABEL app for $device..."
   xcodebuild \
     -project "$REPO_ROOT/kidsfun.xcodeproj" \

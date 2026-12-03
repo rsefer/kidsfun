@@ -39,8 +39,7 @@ struct WikipediaClientTests {
             "thumburl": "https://thumb.example/lion-roaring-1280.jpg",
             "extmetadata": {
               "ImageDescription": {"value": "A lion <i>roaring</i> at dawn"},
-              "Artist": {"value": "<a href=\\"u\\">Jane</a>"},
-              "LicenseShortName": {"value": "CC BY 4.0"}}}]},
+              "Artist": {"value": "<a href=\\"u\\">Jane</a>"}}}]},
           {"title": "File:Lion tiny.jpg", "imageinfo": [{"width": 200, "height": 150, "mime": "image/jpeg", "thumburl": "https://thumb.example/tiny.jpg"}]},
           {"title": "File:Lion cub.JPG", "imageinfo": [{
             "width": 1600, "height": 1200, "mime": "image/jpeg", "url": "https://upload.example/cub.jpg",
@@ -55,7 +54,7 @@ struct WikipediaClientTests {
         #expect(pool.map(\.id) == ["File:Lion cub.JPG", "File:Lion roaring.jpg"])
         let roaring = try #require(pool.last)
         #expect(roaring.caption == "A lion roaring at dawn")
-        #expect(roaring.credit == "Photo: Jane · CC BY 4.0")
+        #expect(roaring.credit == "Photo: Jane")
         #expect(roaring.imageURL.absoluteString == "https://thumb.example/lion-roaring-1280.jpg")
         #expect(pool.first?.caption == "Lion cub")
     }
@@ -151,6 +150,21 @@ struct WikipediaClientTests {
         let urls = try await client.fileImages(for: ["File:Trexg.jpg", "File:Missing.jpg"])
         #expect(urls["File:Trexg.jpg"]?.absoluteString == "https://thumb.example/trex.jpg")
         #expect(urls["File:Missing.jpg"] == nil)
+    }
+
+    @Test func subjectLeadImagesUseCuratedFilesWhenSet() async throws {
+        let client = WikipediaClient(transport: StubTransport { request in
+            if request.queryValue("prop") == "pageimages" {
+                return Data(#"{"query": {"pages": [{"title": "Lion", "thumbnail": {"source": "https://thumb.example/lion.jpg"}}]}}"#.utf8)
+            }
+            return Data(#"{"query": {"pages": [{"title": "File:Trexg.jpg", "imageinfo": [{"thumburl": "https://thumb.example/trex.jpg"}]}]}}"#.utf8)
+        })
+        let lion = Subject(name: "Lion", articles: ["Lion"])
+        let trex = Subject(name: "T. rex", articles: ["Tyrannosaurus"], style: .paleoart, leadFile: "File:Trexg.jpg")
+
+        let urls = try await client.leadImages(for: [lion, trex])
+        #expect(urls[lion.id]?.absoluteString == "https://thumb.example/lion.jpg")
+        #expect(urls[trex.id]?.absoluteString == "https://thumb.example/trex.jpg")
     }
 
     @Test func requestsAreCacheableAndIdentifyThemselves() async throws {

@@ -10,4 +10,9 @@ nonisolated struct SubjectPhoto: Identifiable, Hashable, Sendable {
     let credit: String?
     let width: Int
     let height: Int
+    /// A fun fact about the subject, shown as the slide's main caption in place of `caption`.
+    var funFact: String? = nil
+
+    /// What the slide's caption bar leads with.
+    var headline: String { funFact ?? caption }
 }

@@ -7,9 +7,18 @@ A small SwiftUI app for iPhone, iPad and Apple TV (iOS / tvOS 27+, Swift 6) with
 * **Photos** (default): subjects grouped under category headings, each card showing its lead Wikipedia photo and
   name. Categories so far:
   * **Animals**: Gorilla, Lion, Tiger, Hippo, Rhino, Elephant, Giraffe, Zebra, Cheetah, Panda, Polar Bear, Penguin.
+  * **Ocean Animals**: Clownfish, Dolphin, Jellyfish, Manta Ray, Octopus, Orca, Sea Otter, Sea Turtle, Seahorse, Shark,
+    Starfish, Whale.
+  * **Farm Animals**: Chicken, Cow, Donkey, Duck, Goat, Horse, Llama, Pig, Sheep, Turkey.
   * **Dinosaurs**: T. rex, Triceratops, Stegosaurus, Velociraptor, Brachiosaurus, Ankylosaurus, Spinosaurus,
     Diplodocus, Parasaurolophus, Allosaurus.
+  * **Space**: the Sun, Moon, Earth, the other planets, Pluto, the Space Station, the Space Shuttle and Astronauts.
+  * **Vehicles**: Airplane, Ambulance, Bulldozer, Dump Truck, Excavator, Fire Truck, Garbage Truck, Helicopter,
+    Police Car, School Bus, Tractor, Train.
 
+  Each category heading has a **Play All** button that starts a mixed slideshow from the whole category (10–20 photos
+  drawn from up to six randomly chosen subjects, with each pictured subject's fun facts on its own photos). While searching, Play All
+  plays just the cards still showing.
   Tapping a card starts a full-screen slideshow of 10–20 random photos of that subject, each with its caption (and photo
   credit) at the bottom. Slides advance on their own; swipe (iPhone/iPad) or use the remote's arrows (Apple TV) to move
   manually, Play/Pause to hold a slide, Close / Menu to leave.
@@ -32,6 +41,16 @@ locked there. Settings (`AppSettings`, stored in `UserDefaults`):
 * **Storage**: size of the saved-photo cache, and a button to clear it.
 * **About**: version and photo attribution.
 
+## Top Shelf (Apple TV)
+
+The `TopShelf` target (`TopShelf/ContentProvider.swift`, embedded in the tvOS app only) fills the Apple TV home screen
+when the app sits on the top row: one row per category, each card showing the subject's lead photo. Selecting a card
+opens the app on that slideshow through a `seferkidsfun://subject/<name>` link (`DeepLink`, handled in `RootView`).
+The extension shares its subjects and Wikipedia client with the app through the `Shared/` folder, which both targets
+build, so a new category appears in the Top Shelf automatically. The static images in `Icon.brandassets` remain as
+the fallback while the extension has nothing to show. The Top Shelf only runs on a real Apple TV, not in the
+simulator, and the first install registers the extra bundle id (`<app id>.TopShelf`) with your developer account.
+
 New top-level modes live in `FunMode` (`kidsfun/Core/Models/FunMode.swift`); add a case and a tab in `RootView`.
 
 ## Where photos come from
@@ -50,18 +69,21 @@ Everything comes from the English Wikipedia and Wikimedia Commons, with no API k
 * **Photo styles** (`PhotoStyle`): living animals are JPEG photographs only. Dinosaurs allow restoration art and PNG,
   while skip-worthy items such as size charts, skeletal diagrams, single teeth or bones and scanned 19th-century
   plates are filtered out.
+* **Fun facts**: a subject with `funFacts` (all the built-in ones) shows its facts as the main caption of randomly chosen
+  slides, under a "Fun fact" label in place of the photo's caption; the photo credit stays beneath it. Each fact appears
+  at most once per slideshow, so a short slideshow shows only as many facts as it has slides to put them on.
 * **Captions** are the Commons description (HTML stripped, English preferred, truncated), falling back to the file name.
 
 ## Caching
 
-* **Photos**: [Kingfisher](https://github.com/onevcat/Kingfisher) caches downloads in memory and on disk (500 MB,
+* **Photos**: [Kingfisher](https://github.com/onevcat/Kingfisher) caches downloads in memory and on disk (the larger of 500 MB and 1% of the device's storage,
   30 days), prefetches the next few slides, and retries failed downloads. See `Core/Imaging/ImagePipeline.swift`.
 * **Wikipedia API responses**: cached by `URLCache` (64 MB on disk) using Wikipedia's `maxage` hint (one day). Request
   URLs are built in a stable order so repeat requests hit the cache, and when offline the app falls back to
   whatever the cache still holds. A replayed slideshow works without a network.
 
 Wikimedia asks automated clients to identify themselves; the user agent is set in `WikimediaNetworking.userAgent`.
-Photos are shown with their Commons credit and license.
+Photos are shown with their photographer's credit (the license is not shown).
 
 ## Development
 

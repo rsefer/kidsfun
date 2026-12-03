@@ -26,10 +26,9 @@ struct CaptionFormatterTests {
         #expect(!caption.dropLast().hasSuffix(" "))
     }
 
-    @Test func buildsCreditLines() {
-        #expect(CaptionFormatter.credit(artistHTML: #"<a href="x">Jane Doe</a>"#, license: "CC BY-SA 4.0") == "Photo: Jane Doe · CC BY-SA 4.0")
-        #expect(CaptionFormatter.credit(artistHTML: "Jane", license: nil) == "Photo: Jane")
-        #expect(CaptionFormatter.credit(artistHTML: nil, license: "Public domain") == "Public domain")
-        #expect(CaptionFormatter.credit(artistHTML: "", license: "") == nil)
+    @Test func buildsCreditLinesWithoutTheLicense() {
+        #expect(CaptionFormatter.credit(artistHTML: #"<a href="x">Jane Doe</a>"#) == "Photo: Jane Doe")
+        #expect(CaptionFormatter.credit(artistHTML: nil) == nil)
+        #expect(CaptionFormatter.credit(artistHTML: "") == nil)
     }
 }

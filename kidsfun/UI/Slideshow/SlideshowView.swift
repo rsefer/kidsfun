@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Full-screen slideshow of 10–20 random Wikipedia photos of one subject.
+/// Full-screen slideshow of 10–20 random Wikipedia photos of one subject, or a mix from a whole category.
 /// iPhone/iPad: swipe, tap the controls. Apple TV: arrow keys or swipes on the remote, Play/Pause, Menu to exit.
 struct SlideshowView: View {
     @State private var model: SlideshowModel
@@ -8,8 +8,8 @@ struct SlideshowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(AppSettings.self) private var settings
 
-    init(subject: Subject) {
-        _model = State(initialValue: SlideshowModel(subject: subject))
+    init(source: SlideshowSource) {
+        _model = State(initialValue: SlideshowModel(source: source))
     }
 
     var body: some View {
@@ -17,7 +17,7 @@ struct SlideshowView: View {
             Color.black.ignoresSafeArea()
             switch model.phase {
             case .loading:
-                ProgressView("Finding \(model.subject.name) photos…")
+                ProgressView("Finding \(model.source.title) photos…")
                     .controlSize(.large)
             case .ready:
                 slides
@@ -91,7 +91,7 @@ struct SlideshowView: View {
 
     private func failure(_ message: String) -> some View {
         ContentUnavailableView {
-            Label("Can't Load \(model.subject.name) Photos", systemImage: "wifi.slash")
+            Label("Can't Load \(model.source.title) Photos", systemImage: "wifi.slash")
         } description: {
             Text(message)
         } actions: {

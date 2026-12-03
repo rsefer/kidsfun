@@ -4,13 +4,16 @@ import Kingfisher
 /// Configures Kingfisher, which caches every photo on disk (and in memory) so a slideshow
 /// shown once replays instantly and works offline until the cache expires.
 enum ImagePipeline {
-    static let diskCacheLimit: UInt = 500 * 1024 * 1024
+    /// Disk cache floor: at least this much, however small the device's storage.
+    static let minimumDiskCacheLimit: UInt = 500 * 1024 * 1024
+    /// ...or this share of the device's total storage, if that is more.
+    static let diskCacheStorageShare = 0.01
     static let memoryCacheLimit = 120 * 1024 * 1024
     static let diskCacheExpiration: StorageExpiration = .days(30)
 
     static func configure() {
         let cache = ImageCache.default
-        cache.diskStorage.config.sizeLimit = diskCacheLimit
+        cache.diskStorage.config.sizeLimit = diskCacheLimit()
         cache.diskStorage.config.expiration = diskCacheExpiration
         cache.memoryStorage.config.totalCostLimit = memoryCacheLimit
 
@@ -21,6 +24,17 @@ enum ImagePipeline {
             return request
         }
         KingfisherManager.shared.defaultOptions += [.requestModifier(identify), .backgroundDecode]
+    }
+
+    /// The larger of 500 MB and 1% of the device's total storage (not free space, so it doesn't shrink as the device fills).
+    static func diskCacheLimit(totalStorage: Int64? = totalStorageCapacity()) -> UInt {
+        let share = UInt(Double(totalStorage ?? 0) * diskCacheStorageShare)
+        return max(minimumDiskCacheLimit, share)
+    }
+
+    private static func totalStorageCapacity() -> Int64? {
+        let values = try? URL(filePath: NSHomeDirectory()).resourceValues(forKeys: [.volumeTotalCapacityKey])
+        return values?.volumeTotalCapacity.map(Int64.init)
     }
 
     /// Warms the cache so upcoming slides are ready before they are shown.

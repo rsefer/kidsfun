@@ -5,8 +5,8 @@ import Testing
 struct SubjectTests {
     private var allSubjects: [Subject] { PhotoCategory.all.flatMap(\.subjects) }
 
-    @Test func categoriesAreAnimalsThenDinosaurs() {
-        #expect(PhotoCategory.all.map(\.title) == ["Animals", "Dinosaurs"])
+    @Test func categoriesAreInDisplayOrder() {
+        #expect(PhotoCategory.all.map(\.title) == ["Animals", "Ocean Animals", "Farm Animals", "Dinosaurs", "Space", "Vehicles"])
         #expect(PhotoCategory.all.allSatisfy { !$0.subjects.isEmpty })
     }
 
@@ -77,7 +77,7 @@ struct SubjectTests {
 
     @Test func searchDropsCategoriesWithoutMatchesAndKeepsOrder() {
         let catalog = PhotoCatalog()
-        #expect(catalog.categories(matching: "").map(\.title) == ["Animals", "Dinosaurs"])
+        #expect(catalog.categories(matching: "").map(\.title) == PhotoCategory.all.map(\.title))
         #expect(catalog.categories(matching: "lion").map(\.title) == ["Animals"])
         #expect(catalog.categories(matching: "triceratops").map(\.title) == ["Dinosaurs"])
         #expect(catalog.categories(matching: "e").flatMap(\.subjects).map(\.name).first == "Cheetah")

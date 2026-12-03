@@ -14,15 +14,10 @@ nonisolated enum CaptionFormatter {
         return truncated(named, to: maxCaptionLength)
     }
 
-    static func credit(artistHTML: String?, license: String?) -> String? {
+    /// "Photo: Jane Doe", or nil when Commons names no author.
+    static func credit(artistHTML: String?) -> String? {
         let artist = truncated(plainText(fromHTML: artistHTML ?? ""), to: maxArtistLength)
-        let license = plainText(fromHTML: license ?? "")
-        switch (artist.isEmpty, license.isEmpty) {
-        case (false, false): return "Photo: \(artist) · \(license)"
-        case (false, true): return "Photo: \(artist)"
-        case (true, false): return license
-        case (true, true): return nil
-        }
+        return artist.isEmpty ? nil : "Photo: \(artist)"
     }
 
     /// Strips tags, prefers the English block of multilingual descriptions, decodes entities, collapses whitespace.

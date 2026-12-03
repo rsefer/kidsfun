@@ -154,7 +154,7 @@ nonisolated struct WikipediaClient: Sendable {
             "prop": "imageinfo",
             "iiprop": "url|size|mime|extmetadata",
             "iiurlwidth": String(Self.slideWidth),
-            "iiextmetadatafilter": "ImageDescription|ObjectName|Artist|LicenseShortName",
+            "iiextmetadatafilter": "ImageDescription|ObjectName|Artist",
             "titles": titles.joined(separator: "|"),
         ])
         return (response.query?.pages ?? []).compactMap { page in
@@ -169,10 +169,7 @@ nonisolated struct WikipediaClient: Sendable {
                 id: page.title,
                 imageURL: url,
                 caption: caption,
-                credit: CaptionFormatter.credit(
-                    artistHTML: metadata["Artist"]?.value,
-                    license: metadata["LicenseShortName"]?.value
-                ),
+                credit: CaptionFormatter.credit(artistHTML: metadata["Artist"]?.value),
                 width: info.width ?? 0,
                 height: info.height ?? 0
             )

@@ -1,15 +1,21 @@
 import SwiftUI
 
-/// The caption (and photo credit) pinned to the bottom of a slide, over a soft dark fade.
+/// The headline (a fun fact if the subject has one, else the photo's caption) and photo credit pinned to the bottom of a slide, over a soft dark fade.
 struct CaptionBar: View {
     let photo: SubjectPhoto
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(photo.caption)
+            if photo.funFact != nil {
+                Label("Fun fact", systemImage: "sparkles")
+                    .font(creditFont.weight(.bold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(.yellow)
+            }
+            Text(photo.headline)
                 .font(captionFont)
                 .fontWeight(.semibold)
-                .lineLimit(3)
+                .lineLimit(4)
             if let credit = photo.credit {
                 Text(credit)
                     .font(creditFont)

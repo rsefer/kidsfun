@@ -15,6 +15,8 @@ nonisolated struct Subject: Identifiable, Hashable, Sendable {
     let commonsCategories: [String]
     /// Commons file title ("File:Trexg.jpg") for the card's lead picture, replacing the article's lead photo.
     let leadFile: String?
+    /// Short, kid-friendly facts. When there are any, slides show one as their main caption instead of the photo's.
+    let funFacts: [String]
 
     init(
         name: String,
@@ -22,7 +24,8 @@ nonisolated struct Subject: Identifiable, Hashable, Sendable {
         keywords: [String]? = nil,
         style: PhotoStyle = .photographs,
         commonsCategories: [String] = [],
-        leadFile: String? = nil
+        leadFile: String? = nil,
+        funFacts: [String] = []
     ) {
         self.name = name
         self.articles = articles
@@ -30,6 +33,7 @@ nonisolated struct Subject: Identifiable, Hashable, Sendable {
         self.style = style
         self.commonsCategories = commonsCategories
         self.leadFile = leadFile
+        self.funFacts = funFacts
     }
 
     var id: String { name }
