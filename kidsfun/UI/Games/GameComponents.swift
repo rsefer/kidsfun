@@ -59,6 +59,7 @@ struct GamePhoto: View {
 /// The one big "next" button games share: a single, forgiving target.
 struct GameNextButton: View {
     var systemImage = "arrow.right"
+    var label: LocalizedStringKey = "Next"
     let action: () -> Void
 
     var body: some View {
@@ -69,7 +70,7 @@ struct GameNextButton: View {
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
-        .accessibilityLabel("Next")
+        .accessibilityLabel(label)
     }
 }
 

@@ -9,6 +9,7 @@ enum Game: CaseIterable, Identifiable {
     case colors
     case counting
     case puzzles
+    case tracing
 
     var id: String { String(describing: self) }
 
@@ -21,6 +22,7 @@ enum Game: CaseIterable, Identifiable {
         case .colors: "Colors"
         case .counting: "Counting"
         case .puzzles: "Puzzles"
+        case .tracing: "Tracing"
         }
     }
 
@@ -33,6 +35,7 @@ enum Game: CaseIterable, Identifiable {
         case .colors: "paintpalette.fill"
         case .counting: "123.rectangle.fill"
         case .puzzles: "puzzlepiece.fill"
+        case .tracing: "scribble.variable"
         }
     }
 
@@ -45,6 +48,7 @@ enum Game: CaseIterable, Identifiable {
         case .colors: .green
         case .counting: .orange
         case .puzzles: .purple
+        case .tracing: .blue
         }
     }
 
@@ -58,6 +62,7 @@ enum Game: CaseIterable, Identifiable {
         case .colors: ColorsGame()
         case .counting: CountingGame()
         case .puzzles: SubjectGameHost { PuzzleGame(subjects: $0) }
+        case .tracing: TracingGame()
         }
     }
 }

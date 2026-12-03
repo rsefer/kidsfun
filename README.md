@@ -49,6 +49,10 @@ Every game runs inside `GameContainer`, whose Close button (and the Menu button 
   when all are counted it says the total ("nine fish").
 * **Puzzles**: a photo cut into four pieces with one missing, and two pieces to pick from (the wrong one is from
   another picture). One tap fills the gap and says the name; a wrong tap just wiggles. Nothing to drag.
+* **Tracing**: a big letter or number (A–Z, 0–9) to trace with a finger. Each glyph is a hand-drawn set of strokes
+  (`TraceGlyph`); the path fills in as it's followed, numbered green dots mark where each stroke starts, and wandering
+  off or lifting just pauses it. "Show me" draws the strokes in order. VoiceOver gets a "Finish tracing" action. Apple TV
+  has no touch, so there it plays the demo automatically.
 
 ## Navigation and Settings
 
