@@ -22,11 +22,14 @@ struct PuzzleGame: View {
     /// The TV is wide, so the pieces sit beside the board and both can be big.
     private let choicesBesideBoard = true
     private let gap: CGFloat = 32
+    /// Extra room between rows so a row's numbers don't crowd the pieces below them.
+    private let rowSpacing: CGFloat = 80
     /// The puzzle wants every point it can get, so it keeps less margin than the other games.
     private let screenPadding: CGFloat = 24
     #else
     private let choicesBesideBoard = false
     private let gap: CGFloat = 12
+    private let rowSpacing: CGFloat = 12
     private let screenPadding = PlatformMetrics.screenPadding
     #endif
     private let maxBoardWidth: CGFloat = 640
@@ -35,9 +38,9 @@ struct PuzzleGame: View {
     private let boardSpacing: CGFloat = 60
     /// Room the number under each piece takes, including its gap to the piece.
     #if os(tvOS)
-    private static let numberHeight: CGFloat = 56
+    private static let numberHeight: CGFloat = 64
     #else
-    private static let numberHeight: CGFloat = 36
+    private static let numberHeight: CGFloat = 40
     #endif
     /// Space the Next arrow and the word under the board take on a TV, when the board is sized to the screen's height.
     private let reservedHeight: CGFloat = 200
@@ -75,13 +78,16 @@ struct PuzzleGame: View {
                             .font(.gameWord)
                             .minimumScaleFactor(0.5)
                             .lineLimit(1)
+                        // Handhelds bring the arrow in only once solved, so the pieces can use its room until then.
+                        if !choicesBesideBoard { nextButton }
                     }
                 }
                 Spacer()
-                GameNextButton(action: advance)
-                    .focused($focus, equals: .next)
-                    .opacity(isSolved ? 1 : 0)
-                    .disabled(!isSolved)
+                if choicesBesideBoard {
+                    nextButton
+                        .opacity(isSolved ? 1 : 0)
+                        .disabled(!isSolved)
+                }
             }
             .frame(maxWidth: .infinity)
         }
@@ -91,6 +97,11 @@ struct PuzzleGame: View {
         .task {
             if round == nil { advance() }
         }
+    }
+
+    private var nextButton: some View {
+        GameNextButton(action: advance)
+            .focused($focus, equals: .next)
     }
 
     /// The picture with no gaps: pieces sit edge to edge and the missing one shows as a piece-shaped hole.
@@ -128,8 +139,8 @@ struct PuzzleGame: View {
         if oneRow.paddedCell.width >= 110 { return oneRow }
         let columns = PuzzleRound.choiceCount / 2
         let twoRows = PuzzleLayout(perRow: columns, in: boardWidth, gap: gap)
-        // Leave room for the arrow and the spacing around the board.
-        let heightBudget = max(availableHeight - 180, 0)
+        // Leave room for the spacing between the board, the pieces and the screen edges.
+        let heightBudget = max(availableHeight - 90, 0)
         let pieceHeight = (heightBudget - gap) / 2 - Self.numberHeight - 8
         guard pieceHeight > 0, twoRows.paddedCell.height > pieceHeight else { return twoRows }
         return PuzzleLayout(width: twoRows.board.width * pieceHeight / twoRows.paddedCell.height)
@@ -137,22 +148,19 @@ struct PuzzleGame: View {
 
     private func choices(for round: PuzzleRound, layout: PuzzleLayout) -> some View {
         let columns = Array(repeating: GridItem(.fixed(layout.paddedCell.width), spacing: gap), count: layout.piecesPerRow)
-        return LazyVGrid(columns: columns, spacing: gap) {
+        return LazyVGrid(columns: columns, spacing: rowSpacing) {
             ForEach(Array(round.choices.enumerated()), id: \.element.id) { index, piece in
                 Button { choose(piece, in: round) } label: {
                     VStack(spacing: 8) {
                         PuzzlePieceView(piece: piece, layout: layout)
-                        Text("\(index + 1)")
-                            .font(.numberLabel)
-                            .foregroundStyle(.primary)
-                            .frame(height: Self.numberHeight)
+                        NumberBadge(number: index + 1, color: round.badgeColors[index], side: Self.numberHeight)
                     }
                 }
                 // The card style would clip the tabs and draw a rectangle behind the piece.
                 .buttonStyle(PieceButtonStyle())
                 .focused($focus, equals: .piece(piece.id))
                 .wiggle(trigger: wiggles[piece.id, default: 0])
-                .accessibilityLabel("Puzzle piece \(index + 1)")
+                .accessibilityLabel("Puzzle piece \(index + 1), \(round.badgeColors[index].name)")
             }
         }
         .frame(maxWidth: choicesBesideBoard ? nil : .infinity)
@@ -166,6 +174,7 @@ struct PuzzleGame: View {
             Task { await speaker.say(round.subject.spokenName) }
         } else {
             wiggles[piece.id, default: 0] += 1
+            Task { await speaker.sayIncorrect() }
         }
     }
 
@@ -254,13 +263,18 @@ private struct PieceButtonStyle: ButtonStyle {
     }
 }
 
-private extension Font {
-    /// The number under each puzzle choice.
-    static var numberLabel: Font {
-        #if os(tvOS)
-        .system(size: 44, weight: .bold, design: .rounded)
-        #else
-        .system(size: 28, weight: .bold, design: .rounded)
-        #endif
+/// A number on a plain colored square, so a child can say "the red one" as well as "number one".
+private struct NumberBadge: View {
+    let number: Int
+    let color: GameColor
+    let side: CGFloat
+
+    var body: some View {
+        Text("\(number)")
+            .font(.system(size: side * 0.62, weight: .bold, design: .rounded))
+            // White is hard to read on the light colors.
+            .foregroundStyle(color == .yellow || color == .orange ? Color.black.opacity(0.8) : .white)
+            .frame(width: side, height: side)
+            .background(color.color, in: .rect(cornerRadius: side * 0.2))
     }
 }

@@ -86,7 +86,7 @@ struct FindTheGame: View {
             Task { await speaker.sayCorrect() }
         } else {
             wiggles[subject.id, default: 0] += 1
-            Task { await speaker.say("That's a \(subject.spokenName)") }
+            Task { await speaker.sayIncorrect("That's a \(subject.spokenName)") }
         }
     }
 

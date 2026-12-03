@@ -113,7 +113,7 @@ struct BodyPartsGame: View {
             Task { await speaker.sayCorrect() }
         } else {
             wiggles[region.id, default: 0] += 1
-            Task { await speaker.say(region.part.tapped) }
+            Task { await speaker.sayIncorrect(region.part.tapped) }
         }
     }
 

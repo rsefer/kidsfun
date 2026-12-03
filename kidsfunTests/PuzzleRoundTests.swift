@@ -22,6 +22,19 @@ struct PuzzleRoundTests {
         }
     }
 
+    @Test func eachChoiceGetsItsOwnBadgeColorInRandomOrder() {
+        var firstColors: Set<GameColor> = []
+        for seed in UInt64(1)...60 {
+            var generator = SeededGenerator(seed: seed)
+            let round = PuzzleRound.make(subject: subjects[0], from: subjects, using: &generator)
+            #expect(round.badgeColors.count == round.choices.count)
+            #expect(Set(round.badgeColors).count == round.badgeColors.count)
+            #expect(round.badgeColors.allSatisfy(PuzzleRound.badgePalette.contains))
+            firstColors.insert(round.badgeColors[0])
+        }
+        #expect(firstColors.count > 1)
+    }
+
     @Test func missingPieceMovesAround() {
         var seen: Set<String> = []
         for seed in UInt64(1)...60 {

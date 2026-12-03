@@ -74,7 +74,7 @@ struct ShapesGame: View {
             Task { await speaker.sayCorrect() }
         } else {
             wiggles[kind, default: 0] += 1
-            Task { await speaker.say("That's a \(kind.name)") }
+            Task { await speaker.sayIncorrect("That's a \(kind.name)") }
         }
     }
 
