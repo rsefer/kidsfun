@@ -1,0 +1,9 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Install on Main iPhone",
+      "command": "make install-iphone"
+    }
+  ]
+}
