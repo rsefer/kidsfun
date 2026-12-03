@@ -18,4 +18,18 @@ struct DeepLinkTests {
         #expect(DeepLink.subject(from: URL(string: "seferkidsfun://subject/Unicorn")!) == nil)
         #expect(DeepLink.subject(from: URL(string: "seferkidsfun://other/Lion")!) == nil)
     }
+
+    @Test func everyCategoryAndGameSurvivesARoundTrip() {
+        for category in PhotoCategory.all {
+            #expect(DeepLink.destination(from: DeepLink.Destination.category(category).url) == .category(category))
+        }
+        for game in Game.allCases {
+            #expect(DeepLink.destination(from: DeepLink.Destination.game(game).url) == .game(game))
+        }
+    }
+
+    @Test func unknownGamesAndCategoriesAreIgnored() {
+        #expect(DeepLink.destination(from: URL(string: "seferkidsfun://game/pong")!) == nil)
+        #expect(DeepLink.destination(from: URL(string: "seferkidsfun://category/Unicorns")!) == nil)
+    }
 }

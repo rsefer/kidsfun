@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The Games tab: one big, friendly tile per game. Each game opens full screen so the tab bar can't be tapped by accident.
 struct GamesHomeView: View {
-    @State private var activeGame: Game?
+    @Binding var activeGame: Game?
     @Environment(PhotoCatalog.self) private var catalog
 
     private let columns = [
@@ -43,6 +43,6 @@ struct GamesHomeView: View {
 }
 
 #Preview {
-    GamesHomeView()
+    GamesHomeView(activeGame: .constant(nil))
         .environment(PhotoCatalog())
 }
