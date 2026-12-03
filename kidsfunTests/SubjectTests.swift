@@ -91,4 +91,15 @@ struct SubjectTests {
     @Test func homeOffersPhotosAndGames() {
         #expect(FunMode.allCases == [.photos, .games])
     }
+
+    @Test func dinosaursUseRealPhotosInGames() throws {
+        let dinosaurs = try #require(PhotoCategory.all.first { $0.title == "Dinosaurs" })
+        #expect(dinosaurs.subjects.allSatisfy { $0.gameFile != nil && $0.gameFile != $0.leadFile })
+    }
+
+    @Test func planetsAreLeftOutOfPuzzles() {
+        let flat = PhotoCategory.all.flatMap(\.subjects).filter(\.plainBackdrop).map(\.name)
+        #expect(flat.contains("Mars"))
+        #expect(!flat.contains("Lion"))
+    }
 }

@@ -15,6 +15,12 @@ nonisolated struct Subject: Identifiable, Hashable, Sendable {
     let commonsCategories: [String]
     /// Commons file title ("File:Trexg.jpg") for the card's lead picture, replacing the article's lead photo.
     let leadFile: String?
+    /// Commons file title for the picture games use in place of the lead photo, when the lead photo (artwork on a plain
+    /// background, say) makes a poor game picture.
+    let gameFile: String?
+    /// The lead photo is mostly one flat color (planets against black space), so cutting it into puzzle pieces
+    /// makes pieces that all look alike.
+    let plainBackdrop: Bool
     /// Short, kid-friendly facts. When there are any, slides show one as their main caption instead of the photo's.
     let funFacts: [String]
 
@@ -25,6 +31,8 @@ nonisolated struct Subject: Identifiable, Hashable, Sendable {
         style: PhotoStyle = .photographs,
         commonsCategories: [String] = [],
         leadFile: String? = nil,
+        gameFile: String? = nil,
+        plainBackdrop: Bool = false,
         funFacts: [String] = []
     ) {
         self.name = name
@@ -33,6 +41,8 @@ nonisolated struct Subject: Identifiable, Hashable, Sendable {
         self.style = style
         self.commonsCategories = commonsCategories
         self.leadFile = leadFile
+        self.gameFile = gameFile
+        self.plainBackdrop = plainBackdrop
         self.funFacts = funFacts
     }
 

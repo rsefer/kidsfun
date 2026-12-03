@@ -31,7 +31,7 @@ struct GameImage: View {
     @Environment(PhotoCatalog.self) private var catalog
 
     var body: some View {
-        if let url = catalog.leadImages[subject.id] {
+        if let url = catalog.gameImage(for: subject) {
             KFImage(url)
                 .placeholder { PhotoPlaceholder() }
                 .fade(duration: 0.25)

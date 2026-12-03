@@ -6,6 +6,8 @@ import Observation
 final class PhotoCatalog {
     let categories: [PhotoCategory]
     private(set) var leadImages: [Subject.ID: URL] = [:]
+    /// Curated picture URLs for subjects whose lead photo makes a poor game picture.
+    private(set) var gameImages: [Subject.ID: URL] = [:]
     private(set) var isLoading = false
     private(set) var failureMessage: String?
 
@@ -28,6 +30,11 @@ final class PhotoCatalog {
         subjects.filter { leadImages[$0.id] != nil }
     }
 
+    /// The picture a game shows for a subject: its curated game photo if it has one, otherwise its lead photo.
+    func gameImage(for subject: Subject) -> URL? {
+        gameImages[subject.id] ?? leadImages[subject.id]
+    }
+
     /// One lead photo per category (its first subject that has one), in category order, for the Home screen.
     var categoryCoverImages: [URL] {
         categories.compactMap { category in
@@ -47,8 +54,10 @@ final class PhotoCatalog {
         defer { isLoading = false }
         do {
             leadImages = try await client.leadImages(for: subjects)
+            // Curated game photos are a nicety: if they fail to load, games fall back to the lead photos.
+            gameImages = (try? await client.gameImages(for: subjects)) ?? [:]
             failureMessage = nil
-            ImagePipeline.prefetch(Array(leadImages.values))
+            ImagePipeline.prefetch(Array(leadImages.values) + Array(gameImages.values))
         } catch {
             failureMessage = error.localizedDescription
         }

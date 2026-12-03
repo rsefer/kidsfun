@@ -61,7 +61,7 @@ enum Game: CaseIterable, Identifiable {
         case .abcs: SubjectGameHost { AlphabetGame(subjects: $0) }
         case .colors: ColorsGame()
         case .counting: CountingGame()
-        case .puzzles: SubjectGameHost { PuzzleGame(subjects: $0) }
+        case .puzzles: SubjectGameHost { PuzzleGame(subjects: $0.filter { !$0.plainBackdrop }) }
         case .tracing: TracingGame()
         }
     }

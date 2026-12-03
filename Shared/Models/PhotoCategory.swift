@@ -157,7 +157,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
     /// models) categories; the card leads with a hand-picked restoration.
     static let dinosaurs = PhotoCategory(title: "Dinosaurs", subjects: [
         dinosaur(
-            "T. rex", article: "Tyrannosaurus", leadFile: "Trexg.jpg",
+            "T. rex", article: "Tyrannosaurus", leadFile: "Trexg.jpg", gameFile: "2013-08-27 Biosphäre Potsdam 01.jpg",
             funFacts: [
                 "T. rex's biggest teeth were about 30 centimeters (12 inches) long, root and all.",
                 "T. rex had a bite strong enough to crush bone.",
@@ -165,7 +165,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Triceratops", leadFile: "Triceratops & Torosaurus.jpg",
+            "Triceratops", leadFile: "Triceratops & Torosaurus.jpg", gameFile: "2014-05-26 Tierpark Germendorf 05.jpg",
             funFacts: [
                 "Triceratops means \"three-horned face\".",
                 "Triceratops grew up to about 9 meters (30 feet) long.",
@@ -173,7 +173,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Stegosaurus", leadFile: "Stegosaurus species.jpg",
+            "Stegosaurus", leadFile: "Stegosaurus species.jpg", gameFile: "Bałtów Park Jurajski 001.jpg",
             funFacts: [
                 "The spikes on a Stegosaurus's tail are called the thagomizer.",
                 "Stegosaurus lived about 80 million years before T. rex, so T. rex lived closer to us than to Stegosaurus.",
@@ -181,7 +181,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Velociraptor", leadFile: "Fred Wierum Velociraptor.png",
+            "Velociraptor", leadFile: "Fred Wierum Velociraptor.png", gameFile: "Central Plaza Mahachai,Samutsakorn,Thailand (32).jpg",
             funFacts: [
                 "Velociraptor was only about the size of a turkey.",
                 "Unlike in the movies, Velociraptor had feathers.",
@@ -189,7 +189,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Brachiosaurus", leadFile: "Brachiosaurus altithorax side profile.png",
+            "Brachiosaurus", leadFile: "Brachiosaurus altithorax side profile.png", gameFile: "Brachiosaurus, DinoPark Košice.jpg",
             funFacts: [
                 "Brachiosaurus had front legs longer than its back legs, a bit like a giraffe.",
                 "Brachiosaurus could nibble treetops more than 9 meters (30 feet) off the ground.",
@@ -197,7 +197,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Ankylosaurus", leadFile: "Ankylosaurus 2026.jpg",
+            "Ankylosaurus", leadFile: "Ankylosaurus 2026.jpg", gameFile: "DinoPark Plzeň-Ankylosaurus.jpg",
             funFacts: [
                 "Ankylosaurus had a heavy bony club at the end of its tail.",
                 "Ankylosaurus was covered in armor plates and spikes.",
@@ -205,7 +205,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Spinosaurus", leadFile: "Spinosaurus Model (2).png",
+            "Spinosaurus", leadFile: "Spinosaurus Model (2).png", gameFile: "033 Spinosaurus davant el Museu Blau, pl. Leonardo da Vinci, Fòrum (Barcelona).jpg",
             funFacts: [
                 "Spinosaurus may have been the biggest meat-eating dinosaur, more than 12 meters (40 feet) long.",
                 "The sail on Spinosaurus's back was made of long bony spines.",
@@ -213,7 +213,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Diplodocus", leadFile: "Diplodocus carnegii (flipped, cropped).jpg",
+            "Diplodocus", leadFile: "Diplodocus carnegii (flipped, cropped).jpg", gameFile: "Dino Race - panoramio.jpg",
             funFacts: [
                 "Diplodocus was about 25 meters (80 feet) long, much of it neck and tail.",
                 "Diplodocus had a long whip-like tail it could crack.",
@@ -221,7 +221,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Parasaurolophus", leadFile: "Parasaurolophus walkeri.png",
+            "Parasaurolophus", leadFile: "Parasaurolophus walkeri.png", gameFile: "Dinosaurier 2018 Tolk Schau.jpg",
             funFacts: [
                 "The hollow crest on Parasaurolophus's head was up to 1.8 meters (6 feet) long and may have worked like a trumpet.",
                 "Parasaurolophus could walk on two legs or on four.",
@@ -229,7 +229,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         dinosaur(
-            "Allosaurus", leadFile: "202009 Allosaurus fragilis.png",
+            "Allosaurus", leadFile: "202009 Allosaurus fragilis.png", gameFile: "Allosaurus -.jpg",
             funFacts: [
                 "Allosaurus means \"different lizard\".",
                 "Allosaurus lived at the same time as Stegosaurus, about 150 million years ago.",
@@ -328,7 +328,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Starfish", articles: ["Starfish"], keywords: ["starfish", "sea star"],
+            name: "Starfish", articles: ["Starfish"], keywords: ["starfish", "sea star"], leadFile: "File:Estrella de mar de espinas rojas (Protoreaster linckii), Zanzíbar, Tanzania, 2024-06-01, DD 06.jpg",
             funFacts: [
                 "Starfish, also called sea stars, have no brain and no blood.",
                 "A starfish can grow back an arm it has lost.",
@@ -430,7 +430,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
 
     static let space = PhotoCategory(title: "Space", subjects: [
         Subject(
-            name: "Sun", articles: ["Sun"], keywords: ["sun", "solar"],
+            name: "Sun", articles: ["Sun"], keywords: ["sun", "solar"], plainBackdrop: true,
             funFacts: [
                 "The Sun is so big that about 1.3 million Earths could fit inside it.",
                 "Sunlight takes about 8 minutes to reach Earth.",
@@ -438,7 +438,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Moon", articles: ["Moon"], keywords: ["moon", "lunar"],
+            name: "Moon", articles: ["Moon"], keywords: ["moon", "lunar"], plainBackdrop: true,
             funFacts: [
                 "The Moon is slowly drifting away from Earth, about 3.8 centimeters (1.5 inches) a year.",
                 "The Moon always shows us the same face.",
@@ -446,7 +446,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Earth", articles: ["Earth"],
+            name: "Earth", articles: ["Earth"], plainBackdrop: true,
             funFacts: [
                 "Earth is the only planet we know of that has life.",
                 "About 71% of Earth's surface is covered by water.",
@@ -454,7 +454,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Mercury", articles: ["Mercury (planet)"],
+            name: "Mercury", articles: ["Mercury (planet)"], plainBackdrop: true,
             funFacts: [
                 "Mercury is the smallest planet and the closest to the Sun.",
                 "A year on Mercury lasts just 88 Earth days.",
@@ -462,7 +462,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Venus", articles: ["Venus"],
+            name: "Venus", articles: ["Venus"], plainBackdrop: true,
             funFacts: [
                 "Venus is the hottest planet, even though Mercury is closer to the Sun.",
                 "Venus spins backwards compared with most planets.",
@@ -470,7 +470,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Mars", articles: ["Mars"], keywords: ["mars", "martian"],
+            name: "Mars", articles: ["Mars"], keywords: ["mars", "martian"], plainBackdrop: true,
             funFacts: [
                 "Mars is called the Red Planet because of its rusty iron dust.",
                 "Olympus Mons on Mars is the tallest known volcano in the solar system.",
@@ -478,7 +478,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Jupiter", articles: ["Jupiter"],
+            name: "Jupiter", articles: ["Jupiter"], plainBackdrop: true,
             funFacts: [
                 "More than 1,000 Earths could fit inside Jupiter.",
                 "Jupiter's Great Red Spot is a storm bigger than Earth that has raged for hundreds of years.",
@@ -486,7 +486,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Saturn", articles: ["Saturn"],
+            name: "Saturn", articles: ["Saturn"], plainBackdrop: true,
             funFacts: [
                 "Saturn's rings are made of chunks of ice and rock.",
                 "Saturn is so light for its size that it would float in a giant bathtub of water.",
@@ -494,7 +494,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Uranus", articles: ["Uranus"],
+            name: "Uranus", articles: ["Uranus"], plainBackdrop: true,
             funFacts: [
                 "Uranus spins on its side.",
                 "A year on Uranus lasts 84 Earth years.",
@@ -502,7 +502,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Neptune", articles: ["Neptune"],
+            name: "Neptune", articles: ["Neptune"], plainBackdrop: true,
             funFacts: [
                 "Neptune has the fastest winds in the solar system, over 2,000 kilometers per hour (1,200 mph).",
                 "Neptune is the farthest planet from the Sun.",
@@ -510,7 +510,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Pluto", articles: ["Pluto"],
+            name: "Pluto", articles: ["Pluto"], plainBackdrop: true,
             funFacts: [
                 "Pluto is a dwarf planet, smaller than Earth's Moon.",
                 "Pluto has a big heart-shaped region of ice.",
@@ -518,7 +518,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             ]
         ),
         Subject(
-            name: "Space Station", articles: ["International Space Station"],
+            name: "Space Station", articles: ["International Space Station"], leadFile: "File:STS-119 International Space Station after undocking with earth atmosphere backdrop.jpg",
             funFacts: [
                 "The International Space Station circles Earth about every 90 minutes.",
                 "Astronauts on the space station see about 16 sunrises every day.",
@@ -646,7 +646,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
     static let all = [animals, oceanAnimals, farmAnimals, dinosaurs, space, vehicles]
 
     /// The genus name is the article title and the Commons category prefix.
-    private static func dinosaur(_ name: String, article: String? = nil, leadFile: String, funFacts: [String]) -> Subject {
+    private static func dinosaur(_ name: String, article: String? = nil, leadFile: String, gameFile: String, funFacts: [String]) -> Subject {
         let genus = article ?? name
         return Subject(
             name: name,
@@ -654,6 +654,7 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
             style: .paleoart,
             commonsCategories: ["\(genus) life restorations", "\(genus) models"],
             leadFile: "File:\(leadFile)",
+            gameFile: "File:\(gameFile)",
             funFacts: funFacts
         )
     }

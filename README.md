@@ -102,6 +102,10 @@ Everything comes from the English Wikipedia and Wikimedia Commons, with no API k
 * **Dinosaur slideshows** draw from two Wikimedia Commons categories per genus (`Subject.commonsCategories`):
   `<Genus> life restorations` (artwork) and `<Genus> models` (photos of life-size models), mixed together. The
   categories are on topic by construction, so the keyword filter is skipped.
+* **Game pictures**: games show each subject's lead photo, except where a curated `Subject.gameFile` is better. The
+  dinosaur cards are restoration art on flat backgrounds, so games use a Commons photo of a life-size model instead.
+  Subjects whose lead photo is mostly one flat color (the Sun, Moon and planets against black space,
+  `Subject.plainBackdrop`) are left out of Puzzles, whose pieces would all look alike.
 * **Photo styles** (`PhotoStyle`): living animals are JPEG photographs only. Dinosaurs allow restoration art and PNG,
   while skip-worthy items such as size charts, skeletal diagrams, single teeth or bones and scanned 19th-century
   plates are filtered out.

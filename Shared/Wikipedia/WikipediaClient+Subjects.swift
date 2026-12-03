@@ -12,4 +12,14 @@ extension WikipediaClient {
             return url.map { (subject.id, $0) }
         })
     }
+
+    /// Picture URL games use for each subject that has a curated `gameFile` (the rest use their lead photo).
+    @concurrent
+    func gameImages(for subjects: [Subject]) async throws -> [Subject.ID: URL] {
+        let files = subjects.compactMap(\.gameFile)
+        let urls = try await fileImages(for: files)
+        return Dictionary(uniqueKeysWithValues: subjects.compactMap { subject in
+            subject.gameFile.flatMap { urls[$0] }.map { (subject.id, $0) }
+        })
+    }
 }
