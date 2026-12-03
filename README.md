@@ -37,7 +37,8 @@ Every game runs inside `GameContainer`, whose Close button (and the Menu button 
 (`ParentGateView`) unless the parent gate is turned off in Settings. On Apple TV the games are driven with the remote's focus: the Close button and the game each sit in their own focus
 section (otherwise Down from the corner never reaches the game), and the games that hide or disable a button after a
 tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`moveFocus`). To add a game, add a case to `Game`
-(`kidsfun/Core/Models/Game.swift`) and fill in its title, symbol, tint and view.
+(`Shared/Models/Game.swift`) and fill in its title, symbol, tint and category (the headings on the Games tab,
+`GameCategory`), then its view in `Game+View.swift`.
 
 * **Say the Name**: a big photo that says its name when it appears and whenever it's tapped; the arrow shows another
   one. Every picture is shown once before any repeats. No fun facts.

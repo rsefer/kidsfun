@@ -19,8 +19,14 @@ struct GamesHomeView: View {
                     ContentUnavailableView("No Games Yet", systemImage: "gamecontroller")
                 } else {
                     LazyVGrid(columns: columns, spacing: PlatformMetrics.gridSpacing) {
-                        ForEach(Game.allCases) { game in
-                            TileCard(title: game.title, systemImage: game.systemImage, tint: game.tint) { activeGame = game }
+                        ForEach(GameCategory.allCases) { category in
+                            Section {
+                                ForEach(category.games) { game in
+                                    TileCard(title: game.title, systemImage: game.systemImage, tint: game.tint) { activeGame = game }
+                                }
+                            } header: {
+                                CategoryHeading(title: category.title)
+                            }
                         }
                     }
                     .padding(PlatformMetrics.screenPadding)

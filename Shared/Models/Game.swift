@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The games on the Games tab. Add a case, then fill in each switch below.
-enum Game: CaseIterable, Identifiable {
+nonisolated enum Game: CaseIterable, Identifiable {
     case sayTheName
     case peekaboo
     case findThe
@@ -52,17 +52,31 @@ enum Game: CaseIterable, Identifiable {
         }
     }
 
-    @MainActor @ViewBuilder
-    func makeView() -> some View {
+    var category: GameCategory {
         switch self {
-        case .sayTheName: SubjectGameHost { SayTheNameGame(subjects: $0) }
-        case .peekaboo: SubjectGameHost { PeekabooGame(subjects: $0) }
-        case .findThe: SubjectGameHost { FindTheGame(subjects: $0) }
-        case .abcs: SubjectGameHost { AlphabetGame(subjects: $0) }
-        case .colors: ColorsGame()
-        case .counting: CountingGame()
-        case .puzzles: SubjectGameHost { PuzzleGame(subjects: $0.filter { !$0.plainBackdrop }) }
-        case .tracing: TracingGame()
+        case .sayTheName, .peekaboo, .findThe, .puzzles: .pictures
+        case .abcs, .counting, .tracing: .lettersAndNumbers
+        case .colors: .colorsAndShapes
         }
     }
+}
+
+/// The headings the Games tab groups its games under.
+nonisolated enum GameCategory: CaseIterable, Identifiable {
+    case pictures
+    case lettersAndNumbers
+    case colorsAndShapes
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .pictures: String(localized: "Pictures")
+        case .lettersAndNumbers: String(localized: "Letters & Numbers")
+        case .colorsAndShapes: String(localized: "Colors & Shapes")
+        }
+    }
+
+    /// The games under this heading, in display order.
+    var games: [Game] { Game.allCases.filter { $0.category == self } }
 }
