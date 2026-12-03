@@ -28,15 +28,27 @@ or its Wikipedia article name ("tyrannosaurus" finds T. rex), or a category name
 
 To add a category or subject, edit `kidsfun/Core/Models/PhotoCategory.swift`.
 
+## Games
+
+The **Games** tab holds very simple, low-stimulation games for toddlers: big targets, single taps (no dragging or
+swiping), no timers, scores or fail sounds. Voices are synthesized on device (`Speaker`, AVSpeechSynthesizer) for now.
+Every game runs inside `GameContainer`, whose Close button (and the Menu button on Apple TV) asks a grown-up sum
+(`ParentGateView`) unless the parent gate is turned off in Settings. To add a game, add a case to `Game`
+(`kidsfun/Core/Models/Game.swift`) and fill in its title, symbol, tint and view.
+
+* **Say the Name**: a big photo that says its name when it appears and whenever it's tapped; the arrow shows another
+  one. Every picture is shown once before any repeats. No fun facts.
+
 ## Navigation and Settings
 
-`RootView` is a `TabView` (a Liquid Glass tab bar on iPhone/iPad, a top bar on Apple TV) with **Photos** and
+`RootView` is a `TabView` (a Liquid Glass tab bar on iPhone/iPad, a top bar on Apple TV) with **Photos**, **Games** and
 **Settings**. Settings is for parents, so on iPhone and iPad it stays behind Face ID, Touch ID or the device passcode
 (`SettingsLock`, LocalAuthentication) and re-locks when you leave the tab or the app goes to the background. If the
 device has no passcode at all, Settings opens without asking. tvOS has no LocalAuthentication, so Settings is not
 locked there. Settings (`AppSettings`, stored in `UserDefaults`):
 
 * **Slideshow**: time per photo (4–20 seconds) and whether captions show.
+* **Games**: whether leaving a game asks a grown-up sum (on by default), and whether games speak aloud.
 * **Categories**: hide a category from the Photos screen (one always stays on).
 * **Storage**: size of the saved-photo cache, and a button to clear it.
 * **About**: version and photo attribution.
@@ -48,6 +60,7 @@ when the app sits on the top row: one row per category, each card showing the su
 opens the app on that slideshow through a `seferkidsfun://subject/<name>` link (`DeepLink`, handled in `RootView`).
 The extension shares its subjects and Wikipedia client with the app through the `Shared/` folder, which both targets
 build, so a new category appears in the Top Shelf automatically. The static images in `Icon.brandassets` remain as
+`kidsfun/Assets.xcassets/Icon.brandassets`, generated from the same paw glyph by `swift scripts/generate_tvos_icon.swift`.
 the fallback while the extension has nothing to show. The Top Shelf only runs on a real Apple TV, not in the
 simulator, and the first install registers the extra bundle id (`<app id>.TopShelf`) with your developer account.
 
@@ -102,6 +115,7 @@ make install-appletv     # build and install on every TV_DEVICE_ID (new devices 
 ```
 
 The iOS icon is `kidsfun/Icon.icon`; the tvOS icon (layered parallax stacks and Top Shelf images) is
+build, so a new category appears in the Top Shelf automatically. The static images in `Icon.brandassets` remain as
 `kidsfun/Assets.xcassets/Icon.brandassets`, generated from the same paw glyph by `swift scripts/generate_tvos_icon.swift`.
 
 Layout: `kidsfun/Core` (models, Wikipedia client, observable services, image pipeline), `kidsfun/UI` (SwiftUI views),

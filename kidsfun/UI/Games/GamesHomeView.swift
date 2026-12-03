@@ -30,7 +30,7 @@ struct GamesHomeView: View {
         }
         .fullScreenCover(item: $activeGame) { game in
             GameContainer {
-                Text(game.title) // Each game replaces this with its own view.
+                game.makeView()
             }
         }
     }
