@@ -1,0 +1,11 @@
+// Shared build settings. Override them in the optional, git-ignored Config/Local.xcconfig
+// (copy Local.xcconfig.example to get started).
+
+// Your Apple Developer Team ID (Xcode › Settings › Accounts). Needed to sign for devices.
+DEVELOPMENT_TEAM =
+
+// Bundle identifier of the app; the tests append ".tests".
+// Must be unique to your team for signing.
+APP_BUNDLE_ID = com.example.kidsfun
+
+#include? "Local.xcconfig"

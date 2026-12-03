@@ -1,0 +1,85 @@
+PROJECT := kidsfun.xcodeproj
+SCHEME  := kidsfun
+export DEVICE_ID SIMULATOR_ID TV_DEVICE_ID TV_SIMULATOR_ID
+
+.PHONY: help dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos check test test-ios test-tvos
+
+help:
+	@printf '%s\n' \
+		'make install        Install on the iPhone, then the Apple TV; attempt both even on failure' \
+		'make dev            Watch edits, rebuild, and relaunch in the configured iOS simulator' \
+		'make dev-tv         Watch edits, rebuild, and relaunch in the configured Apple TV simulator' \
+		'make install-iphone Build, install, and launch on the configured iPhone' \
+		'make install-appletv Build, install, and launch on the configured Apple TV' \
+		'make install-simulator SIMULATOR_ID=<UDID>  Build, install, and launch in the iOS Simulator' \
+		'make install-tv-simulator TV_SIMULATOR_ID=<UDID>  Build, install, and launch in the Apple TV Simulator' \
+		'make simulators     List available simulators and their identifiers' \
+		'make devices        List available devices and their identifiers' \
+		'make build-ios      Build Debug for iOS Simulator without installing' \
+		'make build-tvos     Build Debug for tvOS Simulator without installing' \
+		'make check          Check script syntax and patch whitespace' \
+		'make test           Run the unit tests in the configured iOS simulator' \
+		'make test-tvos      Run the unit tests in the configured Apple TV simulator'
+
+install:
+	@status=0; \
+		$(MAKE) install-iphone || status=1; \
+		$(MAKE) install-appletv || status=1; \
+		exit $$status
+
+install-iphone:
+	./scripts/install_iphone.sh
+
+install-appletv:
+	./scripts/install_appletv.sh
+
+install-simulator:
+	bash ./scripts/install_simulator.sh ios
+
+install-tv-simulator:
+	bash ./scripts/install_simulator.sh tvos
+
+dev:
+	python3 ./scripts/dev_simulator.py ios
+
+dev-tv:
+	python3 ./scripts/dev_simulator.py tvos
+
+simulators:
+	xcrun simctl list devices available
+
+devices:
+	xcrun devicectl list devices
+
+build-ios:
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+		-destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios-simulator \
+		CODE_SIGNING_ALLOWED=NO build
+
+build-tvos:
+	xcodebuild -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+		-destination 'generic/platform=tvOS Simulator' -derivedDataPath build/tvos-simulator \
+		CODE_SIGNING_ALLOWED=NO build
+
+check:
+	bash -n scripts/install_simulator.sh
+	bash -n scripts/install_device.sh
+	bash -n scripts/install_iphone.sh
+	bash -n scripts/install_appletv.sh
+	bash -n scripts/load_env.sh
+	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/dev_simulator.py
+	git diff --check
+
+test: test-ios
+
+test-ios:
+	@set -e; [ -f .env ] && . ./.env; \
+		test -n "$$SIMULATOR_ID" || { echo 'Set SIMULATOR_ID in .env (see make simulators)'; exit 1; }; \
+		xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+			-destination "platform=iOS Simulator,id=$$SIMULATOR_ID" -derivedDataPath build/ios-simulator CODE_SIGNING_ALLOWED=NO
+
+test-tvos:
+	@set -e; [ -f .env ] && . ./.env; \
+		test -n "$$TV_SIMULATOR_ID" || { echo 'Set TV_SIMULATOR_ID in .env (see make simulators; needs the tvOS simulator runtime)'; exit 1; }; \
+		xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -configuration Debug \
+			-destination "platform=tvOS Simulator,id=$$TV_SIMULATOR_ID" -derivedDataPath build/tvos-simulator CODE_SIGNING_ALLOWED=NO

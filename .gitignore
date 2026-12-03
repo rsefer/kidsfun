@@ -1,0 +1,8 @@
+build
+.build
+.tmp*
+/.env
+/Config/Local.xcconfig
+xcuserdata/
+.DS_Store
+__pycache__/

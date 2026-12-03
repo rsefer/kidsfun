@@ -1,0 +1,37 @@
+import SwiftUI
+
+/// The caption (and photo credit) pinned to the bottom of a slide, over a soft dark fade.
+struct CaptionBar: View {
+    let photo: AnimalPhoto
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(photo.caption)
+                .font(captionFont)
+                .fontWeight(.semibold)
+                .lineLimit(3)
+            if let credit = photo.credit {
+                Text(credit)
+                    .font(creditFont)
+                    .foregroundStyle(.white.opacity(0.75))
+                    .lineLimit(1)
+            }
+        }
+        .foregroundStyle(.white)
+        .shadow(radius: 3)
+        .padding(.horizontal, PlatformMetrics.screenPadding)
+        .padding(.top, 48)
+        .padding(.bottom, PlatformMetrics.screenPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.linearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom))
+        .accessibilityElement(children: .combine)
+    }
+
+    #if os(tvOS)
+    private var captionFont: Font { .title2 }
+    private var creditFont: Font { .callout }
+    #else
+    private var captionFont: Font { .title3 }
+    private var creditFont: Font { .caption }
+    #endif
+}

@@ -1,0 +1,20 @@
+import SwiftUI
+
+/// Sizes that differ between handheld screens and the living-room TV.
+enum PlatformMetrics {
+    #if os(tvOS)
+    static let gridMinimum: CGFloat = 360
+    static let gridMaximum: CGFloat = 440
+    static let gridSpacing: CGFloat = 48
+    static let screenPadding: CGFloat = 60
+    static let cardCornerRadius: CGFloat = 28
+    static let slideshowInterval: Duration = .seconds(8)
+    #else
+    static let gridMinimum: CGFloat = 150
+    static let gridMaximum: CGFloat = 280
+    static let gridSpacing: CGFloat = 16
+    static let screenPadding: CGFloat = 16
+    static let cardCornerRadius: CGFloat = 22
+    static let slideshowInterval: Duration = .seconds(6)
+    #endif
+}
