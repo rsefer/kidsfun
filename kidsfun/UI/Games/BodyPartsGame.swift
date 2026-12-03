@@ -17,7 +17,7 @@ struct BodyPartsGame: View {
     }
 
     /// Smallest comfortable tap target, in points.
-    private let minimumTarget: CGFloat = 52
+    private let minimumTarget: CGFloat = 64
 
     var body: some View {
         VStack(spacing: 16) {
@@ -61,6 +61,16 @@ struct BodyPartsGame: View {
                         }
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                    .contentShape(.rect)
+                    #if !os(tvOS)
+                    // Touch goes through one gesture so the parts can share the figure's space sensibly; the
+                    // buttons stay for VoiceOver.
+                    .onTapGesture { point in
+                        if let region = BodyFigure.region(at: point, scale: scale, minimumTarget: minimumTarget) {
+                            choose(region, target: target)
+                        }
+                    }
+                    #endif
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -84,9 +94,12 @@ struct BodyPartsGame: View {
                     }
                 }
                 .frame(width: width, height: height)
-                .modifier(TapTarget(shape: region.shape, minimum: region.part.isFacialFeature ? 0 : minimumTarget))
+                .contentShape(.interaction, BodyRegionOutline(shape: region.shape))
         }
         .buttonStyle(.plain)
+        #if !os(tvOS)
+        .allowsHitTesting(false)
+        #endif
         .focused($focus, equals: .region(region.id))
         .wiggle(trigger: wiggles[region.id, default: 0])
         .accessibilityLabel(Text(region.part.name.capitalized))
@@ -94,10 +107,10 @@ struct BodyPartsGame: View {
     }
 
     private func choose(_ region: BodyRegion, target: BodyPart) {
-        if region.part == target {
+        if target.accepts(region.part) {
             found = true
             moveFocus($focus, to: .next)
-            Task { await speaker.say("Yes! \(target.name)!") }
+            Task { await speaker.say("Correct!") }
         } else {
             wiggles[region.id, default: 0] += 1
             Task { await speaker.say(region.part.tapped) }
@@ -109,18 +122,5 @@ struct BodyPartsGame: View {
         found = false
         target = part
         moveFocus($focus, to: .region(BodyFigure.regions.first { $0.part == .tummy }?.id ?? 0))
-    }
-}
-
-/// Taps land on a region's own outline so overlapping parts (ears behind hair) stay separate; parts too small to touch
-/// comfortably get a larger invisible target instead (except facial features, which would swallow each other's taps).
-private struct TapTarget: ViewModifier {
-    let shape: BodyShape
-    let minimum: CGFloat
-
-    func body(content: Content) -> some View {
-        content
-            .frame(minWidth: minimum, minHeight: minimum)
-            .contentShape(.interaction, BodyRegionOutline(shape: shape))
     }
 }

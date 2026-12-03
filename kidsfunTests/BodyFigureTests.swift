@@ -27,4 +27,33 @@ struct BodyFigureTests {
         #expect(Game.bodyParts.category == .myBody)
         #expect(GameCategory.myBody.games == [.bodyParts])
     }
+
+    private func tapped(_ x: Double, _ y: Double, scale: CGFloat = 300) -> BodyPart? {
+        BodyFigure.region(at: CGPoint(x: x * scale, y: y * scale), scale: scale, minimumTarget: 64)?.part
+    }
+
+    @Test func tapsNearSmallPartsStillFindThem() {
+        #expect(tapped(0.5, 0.46) == .nose)
+        #expect(tapped(0.5, 0.46 + 0.07) == .mouth)
+        #expect(tapped(0.40, 0.37) == .eyes)
+        #expect(tapped(0.5 + 0.05, 0.47) == .nose)
+        #expect(tapped(0.39, 1.52) == .knees)
+    }
+
+    @Test func largePartsAreFoundWhereTheyShow() {
+        #expect(tapped(0.5, 0.97) == .tummy)
+        #expect(tapped(0.5, 0.10) == .hair)
+        #expect(tapped(0.5, 0.30) == .head)
+        #expect(tapped(0.39, 1.40) == .legs)
+        #expect(tapped(0.05, 0.05) == nil)
+    }
+
+    @Test func partsOfAPartCountAsIt() {
+        #expect(BodyPart.legs.accepts(.knees))
+        #expect(BodyPart.legs.accepts(.feet))
+        #expect(BodyPart.arms.accepts(.hands))
+        #expect(BodyPart.head.accepts(.nose))
+        #expect(!BodyPart.knees.accepts(.legs))
+        #expect(!BodyPart.nose.accepts(.mouth))
+    }
 }

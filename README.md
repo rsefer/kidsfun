@@ -54,7 +54,7 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
   wiggles and names the shape, the right one gets the soft green outline and the arrow.
 * **Body Parts**: "Touch your nose" on a friendly cartoon child (hair, head, ears, eyes, nose, mouth, tummy, arms,
   hands, legs, knees, feet). A wrong tap wiggles that part and says what it is ("That's your hair"); the right one
-  gets the soft green outline and the arrow. The figure lives in `Core/Models/BodyFigure.swift` as a list of regions.
+  gets the soft green outline and the arrow. Taps are forgiving: small parts (nose, eyes, mouth, ears, hands, knees, feet) respond within a thumb-sized area, and knees and feet count as legs, hands as arms, and any face part as the head. The figure lives in `Core/Models/BodyFigure.swift` as a list of regions.
 * **Counting**: one to ten stars, hearts, leaves, fish, moons or drops. Each tap counts one aloud and shows its number;
   when all are counted it says the total ("nine fish").
 * **Puzzles**: a photo cut into four pieces with one missing, and two pieces to pick from (the wrong one is from

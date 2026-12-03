@@ -17,8 +17,17 @@ nonisolated enum BodyPart: String, CaseIterable, Identifiable, Hashable, Sendabl
         }
     }
 
-    /// Parts packed close together on the face.
-    var isFacialFeature: Bool { self == .eyes || self == .nose || self == .mouth }
+    /// Whether tapping `tapped` is a right answer when this part is asked for: knees and feet are part of the legs,
+    /// hands part of the arms, and everything on the face is part of the head.
+    func accepts(_ tapped: BodyPart) -> Bool {
+        if self == tapped { return true }
+        return switch self {
+        case .legs: tapped == .knees || tapped == .feet
+        case .arms: tapped == .hands
+        case .head: [.hair, .ears, .eyes, .nose, .mouth].contains(tapped)
+        default: false
+        }
+    }
 
     /// "Touch your nose".
     var prompt: String { "Touch your \(name)" }
@@ -84,6 +93,24 @@ nonisolated enum BodyFigure {
             BodyRegion(id: index, part: item.0, shape: item.1, center: CGPoint(x: item.2, y: item.3), size: CGSize(width: item.4, height: item.5))
         }
     }()
+
+    /// The region a tap at `point` (in points, with the figure `scale` points wide per unit) means. Regions too small to
+    /// touch comfortably count as at least `minimumTarget` points across and the nearest such region wins; otherwise the
+    /// topmost region under the finger does.
+    static func region(at point: CGPoint, scale: CGFloat, minimumTarget: CGFloat) -> BodyRegion? {
+        func distance(to region: BodyRegion, minimum: CGFloat) -> CGFloat {
+            let halfWidth = max(region.size.width * scale, minimum) / 2
+            let halfHeight = max(region.size.height * scale, minimum) / 2
+            return hypot((point.x - region.center.x * scale) / halfWidth, (point.y - region.center.y * scale) / halfHeight)
+        }
+        let small = regions.filter { min($0.size.width, $0.size.height) * scale < minimumTarget }
+        let nearestSmall = small
+            .map { (region: $0, distance: distance(to: $0, minimum: minimumTarget)) }
+            .filter { $0.distance <= 1 }
+            .min { $0.distance < $1.distance }
+        if let nearestSmall { return nearestSmall.region }
+        return regions.last { distance(to: $0, minimum: 0) <= 1 }
+    }
 
     static func regions(of part: BodyPart) -> [BodyRegion] {
         regions.filter { $0.part == part }
