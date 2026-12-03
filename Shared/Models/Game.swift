@@ -7,6 +7,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
     case findThe
     case abcs
     case colors
+    case shapes
     case counting
     case puzzles
     case tracing
@@ -20,6 +21,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         case .findThe: "Find the…"
         case .abcs: "ABCs"
         case .colors: "Colors"
+        case .shapes: "Shapes"
         case .counting: "Counting"
         case .puzzles: "Puzzles"
         case .tracing: "Tracing"
@@ -33,6 +35,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         case .findThe: "magnifyingglass"
         case .abcs: "textformat.abc"
         case .colors: "paintpalette.fill"
+        case .shapes: "square.on.circle.fill"
         case .counting: "123.rectangle.fill"
         case .puzzles: "puzzlepiece.fill"
         case .tracing: "scribble.variable"
@@ -46,6 +49,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         case .findThe: .mint
         case .abcs: .pink
         case .colors: .green
+        case .shapes: .red
         case .counting: .orange
         case .puzzles: .purple
         case .tracing: .blue
@@ -56,7 +60,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         switch self {
         case .sayTheName, .peekaboo, .findThe, .puzzles: .pictures
         case .abcs, .counting, .tracing: .lettersAndNumbers
-        case .colors: .colorsAndShapes
+        case .colors, .shapes: .colorsAndShapes
         }
     }
 }

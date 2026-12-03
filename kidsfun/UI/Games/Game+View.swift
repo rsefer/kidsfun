@@ -9,6 +9,7 @@ extension Game {
         case .findThe: SubjectGameHost { FindTheGame(subjects: $0) }
         case .abcs: SubjectGameHost { AlphabetGame(subjects: $0) }
         case .colors: ColorsGame()
+        case .shapes: ShapesGame()
         case .counting: CountingGame()
         case .puzzles: SubjectGameHost { PuzzleGame(subjects: $0.filter { !$0.plainBackdrop }) }
         case .tracing: TracingGame()

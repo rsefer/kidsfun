@@ -49,6 +49,9 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
   nothing starts with are skipped (none at the moment). Tap the picture to hear it again; the arrow moves on.
 * **Colors**: one big swatch at a time (red, orange, yellow, green, blue, purple, pink, brown, black, white) that
   says its name when it appears and when tapped.
+* **Shapes**: "Find the circle" with two (iPhone) or three (iPad, Apple TV) big shapes from circle, square, triangle,
+  rectangle, star, heart, oval and diamond, each in its own soft color. Same gentle rules as Find the…: a wrong tap
+  wiggles and names the shape, the right one gets the soft green outline and the arrow.
 * **Counting**: one to ten stars, hearts, leaves, fish, moons or drops. Each tap counts one aloud and shows its number;
   when all are counted it says the total ("nine fish").
 * **Puzzles**: a photo cut into four pieces with one missing, and two pieces to pick from (the wrong one is from
