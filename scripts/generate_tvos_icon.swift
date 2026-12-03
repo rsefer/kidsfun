@@ -1,7 +1,8 @@
 #!/usr/bin/env swift
 
 // Renders the tvOS brand assets (layered app icons and Top Shelf images) into
-// kidsfun/Assets.xcassets/Icon.brandassets. Same paw glyph and gradient as kidsfun/Icon.icon.
+// kidsfun/Assets.xcassets/Icon.brandassets. Same cartoon faces and gradient as kidsfun/Icon.icon.
+// Needs rsvg-convert (brew install librsvg) to rasterise Icon.icon/Assets/Boys.svg.
 //
 // Usage: swift scripts/generate_tvos_icon.swift   (run from the repository root)
 
@@ -16,8 +17,8 @@ let fileManager = FileManager.default
 // MARK: Drawing
 
 let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
-let gradientTop = CGColor(colorSpace: colorSpace, components: [1.00, 0.74, 0.20, 1])!
-let gradientBottom = CGColor(colorSpace: colorSpace, components: [0.96, 0.42, 0.16, 1])!
+let gradientTop = CGColor(colorSpace: colorSpace, components: [0.56, 0.84, 1.00, 1])!
+let gradientBottom = CGColor(colorSpace: colorSpace, components: [0.25, 0.55, 0.94, 1])!
 
 /// Renders a PNG with a top-left origin, so drawing code can think in screen coordinates.
 func renderPNG(width: Int, height: Int, draw: (CGContext, CGSize) -> Void) -> Data {
@@ -49,38 +50,33 @@ func drawGlow(_ context: CGContext, _ size: CGSize) {
     context.drawRadialGradient(gradient, startCenter: center, startRadius: 0, endCenter: center, endRadius: size.height * 0.8, options: [])
 }
 
-/// The paw from Icon.icon/Assets/Glyph.svg (1024 box, y down). Its content spans about x 224–800, y 228–820.
-func drawPaw(_ context: CGContext, center: CGPoint, height: CGFloat, rotation: CGFloat = 0, color: CGColor, shadow: Bool = false) {
-    let scale = height / 592
+/// The boys from Icon.icon/Assets/Boys.svg, rasterised once at 2048 px.
+let boysImage: CGImage = {
+    let png = fileManager.temporaryDirectory.appending(path: "kidsfun-boys.png")
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    process.arguments = ["rsvg-convert", "-w", "2048", "kidsfun/Icon.icon/Assets/Boys.svg", "-o", png.path]
+    guard (try? process.run()) != nil else { fatalError("rsvg-convert not found (brew install librsvg)") }
+    process.waitUntilExit()
+    guard let source = CGImageSourceCreateWithURL(png as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+        fatalError("Could not rasterise Boys.svg")
+    }
+    return image
+}()
+
+/// Draws the boys with their square 1024 box scaled to `height` and centred on `center`.
+func drawBoys(_ context: CGContext, center: CGPoint, height: CGFloat, shadow: Bool = false) {
     context.saveGState()
-    context.translateBy(x: center.x, y: center.y)
-    context.rotate(by: rotation)
-    context.scaleBy(x: scale, y: scale)
-    context.translateBy(x: -512, y: -524)
     if shadow {
         context.setShadow(offset: CGSize(width: 0, height: 14), blur: 30, color: CGColor(colorSpace: colorSpace, components: [0, 0, 0, 0.3])!)
     }
-    context.setFillColor(color)
-    context.beginTransparencyLayer(auxiliaryInfo: nil) // one shadow for the whole paw
-    for (cx, cy, rx, ry, degrees) in [
-        (512.0, 652.0, 210.0, 168.0, 0.0),
-        (300.0, 448.0, 76.0, 104.0, -22.0),
-        (428.0, 340.0, 80.0, 112.0, -8.0),
-        (596.0, 340.0, 80.0, 112.0, 8.0),
-        (724.0, 448.0, 76.0, 104.0, 22.0),
-    ] {
-        context.saveGState()
-        context.translateBy(x: cx, y: cy)
-        context.rotate(by: degrees * .pi / 180)
-        context.fillEllipse(in: CGRect(x: -rx, y: -ry, width: rx * 2, height: ry * 2))
-        context.restoreGState()
-    }
-    context.endTransparencyLayer()
+    // CGContext.draw is bottom-up; flip locally so the image stays upright in the top-left-origin context.
+    context.translateBy(x: center.x, y: center.y)
+    context.scaleBy(x: 1, y: -1)
+    context.draw(boysImage, in: CGRect(x: -height / 2, y: -height / 2, width: height, height: height))
     context.restoreGState()
 }
 
-let white = CGColor(colorSpace: colorSpace, components: [1, 1, 1, 1])!
-let faintWhite = CGColor(colorSpace: colorSpace, components: [1, 1, 1, 0.22])!
 
 // MARK: Asset catalog files
 
@@ -114,7 +110,7 @@ func writeLayer(named name: String, in stack: URL, width: Int, height: Int, scal
     try writeJSON(["info": info], to: layer.appending(path: "Contents.json"))
 }
 
-/// A three-layer parallax icon (back gradient, glow, front paw).
+/// A three-layer parallax icon (back gradient, glow, front faces).
 func writeIconStack(named name: String, width: Int, height: Int, scales: [Int]) throws {
     let stack = outputURL.appending(path: "\(name).imagestack")
     try writeLayer(named: "Back", in: stack, width: width, height: height, scales: scales) { context, size in
@@ -124,7 +120,7 @@ func writeIconStack(named name: String, width: Int, height: Int, scales: [Int]) 
         drawGlow(context, size)
     }
     try writeLayer(named: "Front", in: stack, width: width, height: height, scales: scales) { context, size in
-        drawPaw(context, center: CGPoint(x: size.width / 2, y: size.height / 2), height: size.height * 0.64, color: white, shadow: true)
+        drawBoys(context, center: CGPoint(x: size.width / 2, y: size.height / 2), height: size.height * 1.05, shadow: true)
     }
     try writeJSON([
         "layers": ["Front", "Middle", "Back"].map { ["filename": "\($0).imagestacklayer"] },
@@ -132,7 +128,7 @@ func writeIconStack(named name: String, width: Int, height: Int, scales: [Int]) 
     ], to: stack.appending(path: "Contents.json"))
 }
 
-/// A flattened Top Shelf image: gradient, faint paw trail, and a large paw in the centre.
+/// A flattened Top Shelf image: gradient, glow and the boys in the centre.
 func writeTopShelf(named name: String, width: Int, height: Int) throws {
     let imageset = outputURL.appending(path: "\(name).imageset")
     var images: [[String: Any]] = []
@@ -143,11 +139,7 @@ func writeTopShelf(named name: String, width: Int, height: Int) throws {
             let size = CGSize(width: width, height: height)
             drawGradient(context, size)
             drawGlow(context, size)
-            // Faint trail to either side, kept clear of the centre where the Top Shelf content sits.
-            for (offset, lift, turn) in [(-0.34, 0.18, -0.35), (-0.22, -0.2, 0.3), (0.22, 0.2, -0.3), (0.34, -0.18, 0.35)] {
-                drawPaw(context, center: CGPoint(x: size.width * (0.5 + offset), y: size.height * (0.5 + lift)), height: size.height * 0.26, rotation: turn, color: faintWhite)
-            }
-            drawPaw(context, center: CGPoint(x: size.width / 2, y: size.height / 2), height: size.height * 0.56, color: white, shadow: true)
+            drawBoys(context, center: CGPoint(x: size.width / 2, y: size.height / 2), height: size.height * 0.95, shadow: true)
         }
         try write(png, to: imageset.appending(path: file))
         images.append(["filename": file, "idiom": "tv", "scale": "\(scale)x"])

@@ -41,10 +41,6 @@ Every game runs inside `GameContainer`, whose Close button (and the Menu button 
 * **Peekaboo**: a soft cover hides a picture; one tap lifts it ("Peekaboo!" and the name), then the arrow hides the next.
 * **Find the…**: "Find the Lion" with two (iPhone) or three (iPad, Apple TV) pictures. A wrong tap wiggles and names
   what was tapped; the right one gets a soft green outline and the arrow. No score.
-* **ABCs**: A to Z, each letter with a picture from any category that starts with it ("A is for Airplane"). Letters
-  nothing starts with (currently I, K, Q, X, Y) are skipped. Tap the picture to hear it again; the arrow moves on.
-* **Colors**: one big swatch at a time (red, orange, yellow, green, blue, purple, pink, brown, black, white) that
-  says its name when it appears and when tapped.
 
 ## Navigation and Settings
 
@@ -67,7 +63,6 @@ when the app sits on the top row: one row per category, each card showing the su
 opens the app on that slideshow through a `seferkidsfun://subject/<name>` link (`DeepLink`, handled in `RootView`).
 The extension shares its subjects and Wikipedia client with the app through the `Shared/` folder, which both targets
 build, so a new category appears in the Top Shelf automatically. The static images in `Icon.brandassets` remain as
-`kidsfun/Assets.xcassets/Icon.brandassets`, generated from the same paw glyph by `swift scripts/generate_tvos_icon.swift`.
 the fallback while the extension has nothing to show. The Top Shelf only runs on a real Apple TV, not in the
 simulator, and the first install registers the extra bundle id (`<app id>.TopShelf`) with your developer account.
 
@@ -122,8 +117,7 @@ make install-appletv     # build and install on every TV_DEVICE_ID (new devices 
 ```
 
 The iOS icon is `kidsfun/Icon.icon`; the tvOS icon (layered parallax stacks and Top Shelf images) is
-build, so a new category appears in the Top Shelf automatically. The static images in `Icon.brandassets` remain as
-`kidsfun/Assets.xcassets/Icon.brandassets`, generated from the same paw glyph by `swift scripts/generate_tvos_icon.swift`.
+`kidsfun/Assets.xcassets/Icon.brandassets`, generated from the same cartoon faces (`Icon.icon/Assets/Boys.svg`) by `swift scripts/generate_tvos_icon.swift`.
 
 Layout: `kidsfun/Core` (models, Wikipedia client, observable services, image pipeline), `kidsfun/UI` (SwiftUI views),
 `kidsfunTests` (Swift Testing), `Config` (xcconfig), `scripts` (simulator/device install and the dev watcher).

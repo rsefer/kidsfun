@@ -1,8 +1,8 @@
 {
   "fill" : {
     "linear-gradient" : [
-      "display-p3:1.00000,0.74000,0.20000,1.00000",
-      "display-p3:0.96000,0.42000,0.16000,1.00000"
+      "display-p3:0.56000,0.84000,1.00000,1.00000",
+      "display-p3:0.25000,0.55000,0.94000,1.00000"
     ]
   },
   "groups" : [
@@ -10,8 +10,8 @@
       "layers" : [
         {
           "glass" : true,
-          "image-name" : "Glyph.svg",
-          "name" : "Glyph"
+          "image-name" : "Boys.svg",
+          "name" : "Boys"
         }
       ],
       "shadow" : {

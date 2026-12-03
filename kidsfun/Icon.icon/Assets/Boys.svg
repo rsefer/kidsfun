@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="olderMouth">
+      <path d="M-56 66 Q0 84 56 66 Q52 134 0 134 Q-52 134 -56 66 Z"/>
+    </clipPath>
+    <clipPath id="youngerMouth">
+      <path d="M-44 62 Q0 76 44 62 Q40 116 0 116 Q-40 116 -44 62 Z"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(512 512) scale(1.1) translate(-512 -512)">
+  <!-- Younger boy, behind on the right -->
+  <g transform="translate(680 590) rotate(6) scale(1.12)">
+    <ellipse cx="-142" cy="14" rx="22" ry="30" fill="#F6CBA6"/>
+    <ellipse cx="142" cy="14" rx="22" ry="30" fill="#F6CBA6"/>
+    <ellipse cx="-142" cy="16" rx="11" ry="17" fill="#EFA98C"/>
+    <ellipse cx="142" cy="16" rx="11" ry="17" fill="#EFA98C"/>
+    <ellipse cx="0" cy="0" rx="146" ry="142" fill="#FAD6B6"/>
+    <!-- smooth side-swept brown hair -->
+    <path d="M-152 -6 C-176 -112 -104 -168 -4 -170 C92 -172 158 -126 150 -6 C144 -46 124 -74 98 -88 C46 -50 -56 -44 -112 -34 C-132 -30 -144 -20 -152 -6 Z" fill="#8F5F37"/>
+    <path d="M-96 -112 C-40 -150 40 -150 100 -112" fill="none" stroke="#B88150" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+    <path d="M-70 -80 C-10 -112 50 -108 92 -84" fill="none" stroke="#B88150" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+    <ellipse cx="-92" cy="58" rx="30" ry="22" fill="#F29A8A" opacity=".55"/>
+    <ellipse cx="92" cy="58" rx="30" ry="22" fill="#F29A8A" opacity=".55"/>
+    <ellipse cx="-52" cy="0" rx="18" ry="23" fill="#33241F"/>
+    <ellipse cx="52" cy="0" rx="18" ry="23" fill="#33241F"/>
+    <circle cx="-46" cy="-8" r="6" fill="#fff"/>
+    <circle cx="58" cy="-8" r="6" fill="#fff"/>
+    <path d="M-80 -38 Q-52 -54 -26 -40" fill="none" stroke="#6E4526" stroke-width="7" stroke-linecap="round"/>
+    <path d="M26 -40 Q52 -54 80 -38" fill="none" stroke="#6E4526" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-9 34 Q0 42 9 34" fill="none" stroke="#D99A78" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-44 62 Q0 76 44 62 Q40 116 0 116 Q-40 116 -44 62 Z" fill="#7A2A2E"/>
+    <g clip-path="url(#youngerMouth)">
+      <path d="M-46 60 L46 60 L44 80 Q0 90 -44 80 Z" fill="#fff"/>
+      <ellipse cx="0" cy="116" rx="26" ry="20" fill="#E8727A"/>
+    </g>
+  </g>
+
+  <!-- Older boy, in front on the left -->
+  <g transform="translate(350 490) rotate(-5) scale(1.2)">
+    <ellipse cx="-150" cy="12" rx="24" ry="34" fill="#F6CBA6"/>
+    <ellipse cx="150" cy="12" rx="24" ry="34" fill="#F6CBA6"/>
+    <ellipse cx="-150" cy="14" rx="12" ry="19" fill="#EFA98C"/>
+    <ellipse cx="150" cy="14" rx="12" ry="19" fill="#EFA98C"/>
+    <ellipse cx="0" cy="0" rx="152" ry="162" fill="#FAD6B6"/>
+    <!-- short sandy hair, swept up at the front -->
+    <path d="M-160 -8 C-180 -130 -98 -186 0 -186 C100 -186 180 -130 160 -8 C150 -58 122 -86 82 -98 C50 -80 -44 -84 -106 -64 C-138 -52 -150 -30 -160 -8 Z" fill="#B78F5A"/>
+    <path d="M-100 -120 C-50 -160 40 -160 100 -120" fill="none" stroke="#D2AE78" stroke-width="9" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="-96" cy="62" rx="30" ry="22" fill="#F29A8A" opacity=".55"/>
+    <ellipse cx="96" cy="62" rx="30" ry="22" fill="#F29A8A" opacity=".55"/>
+    <ellipse cx="-56" cy="4" rx="16" ry="21" fill="#4A2D1D"/>
+    <ellipse cx="56" cy="4" rx="16" ry="21" fill="#4A2D1D"/>
+    <circle cx="-50" cy="-4" r="6" fill="#fff"/>
+    <circle cx="62" cy="-4" r="6" fill="#fff"/>
+    <path d="M-86 -34 Q-56 -50 -28 -36" fill="none" stroke="#7A5530" stroke-width="7" stroke-linecap="round"/>
+    <path d="M28 -36 Q56 -50 86 -34" fill="none" stroke="#7A5530" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-9 40 Q0 48 9 40" fill="none" stroke="#D99A78" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-56 66 Q0 84 56 66 Q52 134 0 134 Q-52 134 -56 66 Z" fill="#7A2A2E"/>
+    <g clip-path="url(#olderMouth)">
+      <path d="M-58 64 L58 64 L55 90 Q0 102 -55 90 Z" fill="#fff"/>
+      <ellipse cx="0" cy="134" rx="32" ry="24" fill="#E8727A"/>
+    </g>
+  </g>
+  </g>
+</svg>

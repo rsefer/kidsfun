@@ -7,6 +7,7 @@ enum Game: CaseIterable, Identifiable {
     case findThe
     case abcs
     case colors
+    case counting
 
     var id: String { String(describing: self) }
 
@@ -17,6 +18,7 @@ enum Game: CaseIterable, Identifiable {
         case .findThe: "Find the…"
         case .abcs: "ABCs"
         case .colors: "Colors"
+        case .counting: "Counting"
         }
     }
 
@@ -27,6 +29,7 @@ enum Game: CaseIterable, Identifiable {
         case .findThe: "magnifyingglass"
         case .abcs: "textformat.abc"
         case .colors: "paintpalette.fill"
+        case .counting: "123.rectangle.fill"
         }
     }
 
@@ -34,9 +37,10 @@ enum Game: CaseIterable, Identifiable {
         switch self {
         case .sayTheName: .teal
         case .peekaboo: .indigo
-        case .findThe: .orange
+        case .findThe: .mint
         case .abcs: .pink
         case .colors: .green
+        case .counting: .orange
         }
     }
 
@@ -48,6 +52,7 @@ enum Game: CaseIterable, Identifiable {
         case .findThe: SubjectGameHost { FindTheGame(subjects: $0) }
         case .abcs: SubjectGameHost { AlphabetGame(subjects: $0) }
         case .colors: ColorsGame()
+        case .counting: CountingGame()
         }
     }
 }
