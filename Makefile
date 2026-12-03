@@ -2,7 +2,7 @@ PROJECT := kidsfun.xcodeproj
 SCHEME  := kidsfun
 export DEVICE_ID SIMULATOR_ID TV_DEVICE_ID TV_SIMULATOR_ID
 
-.PHONY: help dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos check test test-ios test-tvos
+.PHONY: help dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos topshelf-cards check test test-ios test-tvos
 
 help:
 	@printf '%s\n' \
@@ -17,6 +17,7 @@ help:
 		'make devices        List available devices and their identifiers' \
 		'make build-ios      Build Debug for iOS Simulator without installing' \
 		'make build-tvos     Build Debug for tvOS Simulator without installing' \
+		'make topshelf-cards Redraw the Top Shelf game cards (after adding or restyling a game)' \
 		'make check          Check script syntax and patch whitespace' \
 		'make test           Run the unit tests in the configured iOS simulator' \
 		'make test-tvos      Run the unit tests in the configured Apple TV simulator'
@@ -69,6 +70,11 @@ check:
 	bash -n scripts/load_env.sh
 	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/dev_simulator.py
 	git diff --check
+
+topshelf-cards:
+	mkdir -p build/tools
+	swiftc -parse-as-library Shared/Models/Game.swift scripts/RenderTopShelfCards.swift -o build/tools/render-topshelf-cards
+	build/tools/render-topshelf-cards TopShelf
 
 test: test-ios
 

@@ -83,11 +83,18 @@ locked there. Settings (`AppSettings`, stored in `UserDefaults`):
 ## Top Shelf (Apple TV)
 
 The `TopShelf` target (`TopShelf/ContentProvider.swift`, embedded in the tvOS app only) fills the Apple TV home screen
-when the app sits on the top row: one row per category, each card showing the subject's lead photo. Selecting a card
-opens the app on that slideshow through a `seferkidsfun://subject/<name>` link (`DeepLink`, handled in `RootView`).
-The extension shares its subjects and Wikipedia client with the app through the `Shared/` folder, which both targets
-build, so a new category appears in the Top Shelf automatically. The static images in `Icon.brandassets` remain as
-the fallback while the extension has nothing to show. The system loads the Top Shelf only while the app is focused
+when the app sits on the top row, as three rows of cards: **Recently Viewed** (the last slideshows and games opened,
+newest first, hidden until something has been), **Games** (one card per game) and **Photos** (one card per category,
+showing a lead photo of its first subject). Selecting a card opens the app on that game or slideshow through a
+`seferkidsfun://game/<id>`, `…://category/<title>` or `…://subject/<name>` link (`DeepLink`, handled in `RootView`).
+The extension shares its subjects, games and Wikipedia client with the app through the `Shared/` folder, which both
+targets build, so a new category appears in the Top Shelf automatically.
+
+Game cards are pictures bundled in the extension (`TopShelf/card-<game id>.png`), drawn from each game's icon and tint
+by `scripts/RenderTopShelfCards.swift`: run `make topshelf-cards` after adding or restyling a game. Recently Viewed is
+written by `RootView` into an App Group (`group.<app id>`, entitlements in `Config/*.entitlements`, tvOS only) that
+the extension reads (`RecentsStore`); the first device install registers the group with your developer account. The
+static images in `Icon.brandassets` remain as the fallback while the extension has nothing to show. The system loads the Top Shelf only while the app is focused
 on the top row of the home screen (in the tvOS simulator too), fetching about a second after focus and then every
 few minutes. The first install registers the extra bundle id (`<app id>.TopShelf`) with your developer account.
 
