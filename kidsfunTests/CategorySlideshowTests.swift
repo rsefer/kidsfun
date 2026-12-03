@@ -20,13 +20,13 @@ struct CategorySlideshowTests {
         ]
     }
 
-    @Test func mixesEverySubjectAndKeepsTheSlideCountInRange() {
+    @Test func playsEveryPhotoOfEverySubjectWithoutRepeats() {
         for seed in UInt64(1)...15 {
             var generator = SeededGenerator(seed: seed)
             let slides = SlideshowModel.categorySlides(from: pools(), using: &generator)
-            #expect(SlideshowModel.slideCountRange.contains(slides.count))
+            #expect(slides.count == 90)
+            #expect(Set(slides.map(\.id)).count == 90, "no photo repeats")
             #expect(Set(slides.map { $0.id.prefix { $0.isLetter } }) == ["lion", "tiger", "zebra"])
-            #expect(Set(slides.map(\.id)).count == slides.count, "no photo repeats")
         }
     }
 
@@ -51,7 +51,7 @@ struct CategorySlideshowTests {
         #expect(slides.compactMap(\.funFact).sorted() == ["One", "Three", "Two"])
     }
 
-    @Test func smallPoolsAreUsedUpWithoutRepeats() {
+    @Test func smallPoolsAreAllIncluded() {
         var generator = SeededGenerator(seed: 3)
         let small = [(subject: Subject(name: "Lion", articles: ["Lion"]), photos: photos("lion", count: 4))]
         let slides = SlideshowModel.categorySlides(from: small, using: &generator)

@@ -4,7 +4,7 @@ import Testing
 struct CountingRoundTests {
     @Test func everyNumberInRangeHasAWord() {
         for number in CountingRound.range {
-            #expect(CountingRound.word(for: number).allSatisfy(\.isLetter))
+            #expect(CountingRound.word(for: number).allSatisfy { $0.isLetter })
         }
     }
 

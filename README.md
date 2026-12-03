@@ -16,8 +16,8 @@ A small SwiftUI app for iPhone, iPad and Apple TV (iOS / tvOS 27+, Swift 6) with
   * **Vehicles**: Airplane, Ambulance, Bulldozer, Dump Truck, Excavator, Fire Truck, Garbage Truck, Helicopter,
     Police Car, School Bus, Tractor, Train.
 
-  Each category heading has a **Play All** button that starts a mixed slideshow from the whole category (10–20 photos
-  drawn from up to six randomly chosen subjects, with each pictured subject's fun facts on its own photos). While searching, Play All
+  Each category heading has a **Play All** button that starts a mixed slideshow of every photo of every subject in the category,
+  shuffled together (with each pictured subject's fun facts on its own photos). While searching, Play All
   plays just the cards still showing.
   Tapping a card starts a full-screen slideshow of 10–20 random photos of that subject, each with its caption (and photo
   credit) at the bottom. Slides advance on their own; swipe (iPhone/iPad) or use the remote's arrows (Apple TV) to move

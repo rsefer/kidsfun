@@ -11,8 +11,6 @@ final class SlideshowModel {
 
     static let slideCountRange = 10...20
     static let prefetchDistance = 3
-    /// A category slideshow draws from this many randomly chosen subjects, keeping the number of requests modest.
-    static let categorySubjectCount = 6
 
     let source: SlideshowSource
     private(set) var phase: Phase = .loading
@@ -46,8 +44,7 @@ final class SlideshowModel {
                 let slides = Self.selectSlides(from: pool, using: &generator)
                 photos = Self.assigningFunFacts(subject.funFacts, to: slides, using: &generator)
             case .category(let category):
-                let subjects = Array(category.subjects.shuffled(using: &generator).prefix(Self.categorySubjectCount))
-                photos = Self.categorySlides(from: try await loadPools(for: subjects), using: &generator)
+                photos = Self.categorySlides(from: try await loadPools(for: category.subjects), using: &generator)
             }
             index = 0
             phase = .ready
@@ -78,22 +75,13 @@ final class SlideshowModel {
         return pools.sorted { $0.subject.name < $1.subject.name }
     }
 
-    /// A random 10–20 photos drawn evenly from several subjects' pools, shuffled together, with each pictured
-    /// subject's fun facts spread over its slides.
+    /// Every photo from every subject's pool, shuffled together, with each pictured subject's fun facts spread
+    /// over its slides.
     static func categorySlides(
         from pools: [(subject: Subject, photos: [SubjectPhoto])],
         using generator: inout some RandomNumberGenerator
     ) -> [SubjectPhoto] {
-        let count = Int.random(in: slideCountRange, using: &generator)
-        var queues = pools.map { (subject: $0.subject, photos: $0.photos.shuffled(using: &generator)[...]) }
-        var picked: [(subject: Subject, photo: SubjectPhoto)] = []
-        while picked.count < count, queues.contains(where: { !$0.photos.isEmpty }) {
-            for offset in queues.indices where picked.count < count {
-                if let photo = queues[offset].photos.popFirst() {
-                    picked.append((queues[offset].subject, photo))
-                }
-            }
-        }
+        var picked = pools.flatMap { pool in pool.photos.map { (subject: pool.subject, photo: $0) } }
         picked.shuffle(using: &generator)
         // Each subject's facts go on distinct slides of that subject, so a fact always matches its photo.
         for subject in Set(picked.map(\.subject)) {
