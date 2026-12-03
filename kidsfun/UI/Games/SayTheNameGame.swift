@@ -22,7 +22,7 @@ struct SayTheNameGame: View {
                     GamePhoto(subject: current)
                 }
                 .cardButtonStyle()
-                .frame(maxWidth: 760)
+                .frame(maxWidth: 760 * PlatformMetrics.gameContentScale)
                 .accessibilityLabel(Text(current.name))
                 .accessibilityHint("Says the name")
 

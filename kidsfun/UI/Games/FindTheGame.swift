@@ -41,7 +41,7 @@ struct FindTheGame: View {
                 .accessibilityHint("Says it again")
 
                 choicesLayout(round)
-                    .frame(maxWidth: 1200)
+                    .frame(maxWidth: 1200 * PlatformMetrics.gameContentScale)
             }
             Spacer()
             GameNextButton(action: advance)

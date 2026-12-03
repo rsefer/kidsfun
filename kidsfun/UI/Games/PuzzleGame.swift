@@ -19,11 +19,18 @@ struct PuzzleGame: View {
     @State private var wiggles: [PuzzlePiece.ID: Int] = [:]
 
     #if os(tvOS)
-    private let maxBoardWidth: CGFloat = 520
+    /// The TV is wide, so the pieces sit beside the board and both can be big.
+    private let choicesBesideBoard = true
+    private let gap: CGFloat = 32
     #else
-    private let maxBoardWidth: CGFloat = 640
-    #endif
+    private let choicesBesideBoard = false
     private let gap: CGFloat = 12
+    #endif
+    private let maxBoardWidth: CGFloat = 640
+    /// Room the number under each piece takes, including its gap to the piece.
+    private static let numberHeight: CGFloat = 36
+    /// Space the Next arrow and the word under the board take on a TV, when the board is sized to the screen's height.
+    private let reservedHeight: CGFloat = 220
 
     init(subjects: [Subject]) {
         self.subjects = subjects
@@ -32,20 +39,30 @@ struct PuzzleGame: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let width = min(proxy.size.width, maxBoardWidth)
+            let width = choicesBesideBoard
+                ? min(proxy.size.width * 0.5, (proxy.size.height - reservedHeight) * 4 / 3)
+                : min(proxy.size.width, maxBoardWidth)
             let layout = PuzzleLayout(width: width)
-            let choiceLayout = choiceLayout(boardWidth: width, availableHeight: proxy.size.height - layout.board.height)
+            let choiceLayout = choicesBesideBoard
+                ? PuzzleLayout(width: width / 2)
+                : choiceLayout(boardWidth: width, availableHeight: proxy.size.height - layout.board.height)
             VStack(spacing: 28) {
                 Spacer(minLength: 0)
                 if let round {
-                    board(for: round, layout: layout)
+                    if choicesBesideBoard {
+                        HStack(spacing: 80) {
+                            board(for: round, layout: layout)
+                            if !isSolved { choices(for: round, layout: choiceLayout) }
+                        }
+                    } else {
+                        board(for: round, layout: layout)
+                        if !isSolved { choices(for: round, layout: choiceLayout) }
+                    }
                     if isSolved {
                         Text(round.subject.name)
                             .font(.gameWord)
                             .minimumScaleFactor(0.5)
                             .lineLimit(1)
-                    } else {
-                        choices(for: round, layout: choiceLayout)
                     }
                 }
                 Spacer()
@@ -57,6 +74,8 @@ struct PuzzleGame: View {
             .frame(maxWidth: .infinity)
         }
         .padding(PlatformMetrics.screenPadding)
+        // When the chosen piece leaves, Apple TV re-picks focus on its own; steer it to the arrow, not the Close button.
+        .defaultFocus($focus, isSolved ? .next : round?.choices.first.map { .piece($0.id) }, priority: .userInitiated)
         .task {
             if round == nil { advance() }
         }
@@ -99,26 +118,32 @@ struct PuzzleGame: View {
         let twoRows = PuzzleLayout(perRow: columns, in: boardWidth, gap: gap)
         // Leave room for the arrow and the spacing around the board.
         let heightBudget = max(availableHeight - 180, 0)
-        let rowHeight = (heightBudget - gap) / 2
-        guard rowHeight > 0, twoRows.paddedCell.height > rowHeight else { return twoRows }
-        return PuzzleLayout(width: twoRows.board.width * rowHeight / twoRows.paddedCell.height)
+        let pieceHeight = (heightBudget - gap) / 2 - Self.numberHeight - 8
+        guard pieceHeight > 0, twoRows.paddedCell.height > pieceHeight else { return twoRows }
+        return PuzzleLayout(width: twoRows.board.width * pieceHeight / twoRows.paddedCell.height)
     }
 
     private func choices(for round: PuzzleRound, layout: PuzzleLayout) -> some View {
         let columns = Array(repeating: GridItem(.fixed(layout.paddedCell.width), spacing: gap), count: layout.piecesPerRow)
         return LazyVGrid(columns: columns, spacing: gap) {
-            ForEach(round.choices) { piece in
+            ForEach(Array(round.choices.enumerated()), id: \.element.id) { index, piece in
                 Button { choose(piece, in: round) } label: {
-                    PuzzlePieceView(piece: piece, layout: layout)
+                    VStack(spacing: 8) {
+                        PuzzlePieceView(piece: piece, layout: layout)
+                        Text("\(index + 1)")
+                            .font(.numberLabel)
+                            .foregroundStyle(.primary)
+                            .frame(height: Self.numberHeight)
+                    }
                 }
                 // The card style would clip the tabs and draw a rectangle behind the piece.
                 .buttonStyle(PieceButtonStyle())
                 .focused($focus, equals: .piece(piece.id))
                 .wiggle(trigger: wiggles[piece.id, default: 0])
-                .accessibilityLabel("Puzzle piece")
+                .accessibilityLabel("Puzzle piece \(index + 1)")
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: choicesBesideBoard ? nil : .infinity)
     }
 
     private func choose(_ piece: PuzzlePiece, in round: PuzzleRound) {
@@ -214,5 +239,16 @@ private struct PieceButtonStyle: ButtonStyle {
                 .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: isFocused)
                 .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: configuration.isPressed)
         }
+    }
+}
+
+private extension Font {
+    /// The number under each puzzle choice.
+    static var numberLabel: Font {
+        #if os(tvOS)
+        .system(size: 44, weight: .bold, design: .rounded)
+        #else
+        .system(size: 28, weight: .bold, design: .rounded)
+        #endif
     }
 }

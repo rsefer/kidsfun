@@ -11,6 +11,8 @@ enum PlatformMetrics {
     static let sectionSpacing: CGFloat = 24
     static let sectionHeadingFont = Font.title
     static let slideshowInterval: Duration = .seconds(8)
+    /// How much larger game content may grow than on a handheld, to suit a screen across the room.
+    static let gameContentScale: CGFloat = 1.5
     #else
     static let gridMinimum: CGFloat = 150
     static let gridMaximum: CGFloat = 280
@@ -20,5 +22,6 @@ enum PlatformMetrics {
     static let sectionSpacing: CGFloat = 8
     static let sectionHeadingFont = Font.title2
     static let slideshowInterval: Duration = .seconds(6)
+    static let gameContentScale: CGFloat = 1
     #endif
 }

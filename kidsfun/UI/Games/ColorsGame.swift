@@ -22,7 +22,7 @@ struct ColorsGame: View {
                         .aspectRatio(4 / 3, contentMode: .fit)
                 }
                 .cardButtonStyle()
-                .frame(maxWidth: 640)
+                .frame(maxWidth: 640 * PlatformMetrics.gameContentScale)
                 .accessibilityLabel(Text(current.name))
                 .accessibilityHint("Says the color")
 

@@ -10,8 +10,8 @@ struct CountingGame: View {
     @State private var counted: [Int: Int] = [:]
 
     #if os(tvOS)
-    private let itemSize: CGFloat = 170
-    private let spacing: CGFloat = 40
+    private let itemSize: CGFloat = 220
+    private let spacing: CGFloat = 48
     #else
     private let itemSize: CGFloat = 92
     private let spacing: CGFloat = 16

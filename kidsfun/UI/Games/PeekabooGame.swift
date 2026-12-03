@@ -33,7 +33,7 @@ struct PeekabooGame: View {
                         cover
                     }
                 }
-                .frame(maxWidth: 760)
+                .frame(maxWidth: 760 * PlatformMetrics.gameContentScale)
 
                 Text(isRevealed ? current.name : "Where is it?")
                     .font(.gameWord)

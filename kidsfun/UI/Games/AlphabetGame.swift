@@ -31,7 +31,7 @@ struct AlphabetGame: View {
                     GamePhoto(subject: subject)
                 }
                 .cardButtonStyle()
-                .frame(maxWidth: 640)
+                .frame(maxWidth: 640 * PlatformMetrics.gameContentScale)
                 .accessibilityLabel(Text(subject.name))
                 .accessibilityHint("Says the letter and the word")
 

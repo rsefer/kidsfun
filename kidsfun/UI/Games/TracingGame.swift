@@ -21,7 +21,7 @@ struct TracingGame: View {
     }
 
     #if os(tvOS)
-    private let maxBoardSide: CGFloat = 560
+    private let maxBoardSide: CGFloat = 800
     private let canTrace = false
     #else
     private let maxBoardSide: CGFloat = 480
