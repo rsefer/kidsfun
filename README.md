@@ -60,7 +60,8 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
 
 `RootView` is a `TabView` (a Liquid Glass tab bar on iPhone/iPad, a top bar on Apple TV) with **Home**, **Photos**,
 **Games** and **Settings**. Home (`HomeView`) is where the app opens: one big card for each section (`FunMode`, so
-Settings isn't one) that jumps to that tab. Settings is for parents, so on iPhone and iPad it stays behind Face ID, Touch ID or the device passcode
+Settings isn't one) that jumps to that tab: Photos shows a grid with one photo from each category, Games a grid of the game
+icons. On a phone held upright each card is full width; elsewhere they sit side by side. Settings is for parents, so on iPhone and iPad it stays behind Face ID, Touch ID or the device passcode
 (`SettingsLock`, LocalAuthentication) and re-locks when you leave the tab or the app goes to the background. If the
 device has no passcode at all, Settings opens without asking. tvOS has no LocalAuthentication, so Settings is not
 locked there. Settings (`AppSettings`, stored in `UserDefaults`):

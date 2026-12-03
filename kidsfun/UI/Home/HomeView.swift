@@ -4,25 +4,29 @@ import SwiftUI
 struct HomeView: View {
     let onSelect: (FunMode) -> Void
 
+    @Environment(PhotoCatalog.self) private var catalog
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
     #if os(tvOS)
     private let maxWidth: CGFloat = 1000
     #else
     private let maxWidth: CGFloat = 720
     #endif
 
-    private let columns = Array(
-        repeating: GridItem(.flexible(), spacing: PlatformMetrics.gridSpacing),
-        count: 2
-    )
+    /// One full-width card per row on a phone held upright; two side by side everywhere else.
+    private var columns: [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: PlatformMetrics.gridSpacing),
+            count: sizeClass == .compact ? 1 : 2
+        )
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: PlatformMetrics.gridSpacing) {
                     ForEach(FunMode.allCases) { mode in
-                        TileCard(title: mode.title, systemImage: mode.systemImage, tint: mode.tint, prominence: .large) {
-                            onSelect(mode)
-                        }
+                        card(for: mode)
                     }
                 }
                 .frame(maxWidth: maxWidth)
@@ -30,10 +34,22 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.center)
+            .task { await catalog.loadIfNeeded() }
+        }
+    }
+
+    @ViewBuilder
+    private func card(for mode: FunMode) -> some View {
+        switch mode {
+        case .photos:
+            HomeCard(title: mode.title, tint: mode.tint, action: { onSelect(mode) }) { PhotoMosaic() }
+        case .games:
+            HomeCard(title: mode.title, tint: mode.tint, action: { onSelect(mode) }) { GameIconMosaic() }
         }
     }
 }
 
 #Preview {
     HomeView { _ in }
+        .environment(PhotoCatalog())
 }

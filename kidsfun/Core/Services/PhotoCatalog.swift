@@ -28,6 +28,13 @@ final class PhotoCatalog {
         subjects.filter { leadImages[$0.id] != nil }
     }
 
+    /// One lead photo per category (its first subject that has one), in category order, for the Home screen.
+    var categoryCoverImages: [URL] {
+        categories.compactMap { category in
+            category.subjects.lazy.compactMap { self.leadImages[$0.id] }.first
+        }
+    }
+
     /// Loads the lead photos unless they're already here (the Games tab uses this; Photos pulls to refresh).
     func loadIfNeeded() async {
         guard leadImages.isEmpty else { return }
