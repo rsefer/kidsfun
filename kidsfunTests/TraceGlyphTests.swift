@@ -3,10 +3,10 @@ import Testing
 @testable import KidsFun
 
 struct TraceGlyphTests {
-    @Test func coversEveryLetterAndDigit() {
+    @Test func coversEveryLetterInBothCasesAndDigit() {
         let characters = TraceGlyph.all.map(\.character)
-        #expect(characters.count == 36)
-        #expect(Set(characters) == Set("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"))
+        #expect(characters.count == 62)
+        #expect(Set(characters) == Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"))
     }
 
     @Test func everyStrokeStaysInsideTheUnitSquare() {
@@ -48,5 +48,6 @@ struct TraceGlyphTests {
         #expect(TraceGlyph.all.allSatisfy { !$0.spokenName.isEmpty })
         #expect(TraceGlyph.all.first { $0.character == "5" }?.spokenName == "five")
         #expect(TraceGlyph.all.first { $0.character == "B" }?.spokenName == "bee")
+        #expect(TraceGlyph.all.first { $0.character == "b" }?.spokenName == "bee")
     }
 }

@@ -75,12 +75,14 @@ nonisolated struct TraceGlyph: Identifiable, Equatable, Sendable {
     }
 }
 
-/// Hand-drawn single-line skeletons for A–Z and 0–9, in a unit square. Arcs run `from`→`to` in degrees
+/// Hand-drawn single-line skeletons for A–Z, a–z and 0–9, in a unit square. Arcs run `from`→`to` in degrees
 /// (0° = right, 90° = down, so angles increase clockwise on screen).
 nonisolated private enum GlyphData {
-    static let characters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+    static let characters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
 
     private static let l = 0.15, r = 0.85, t = 0.05, b = 0.95
+    /// Lowercase guide lines: top of tall letters, top of short ones (x-height), the baseline and the bottom of tails.
+    private static let asc = 0.05, xh = 0.32, base = 0.75, desc = 0.97, mid = 0.535
 
     private static func pts(_ values: (Double, Double)...) -> [CGPoint] {
         values.map { CGPoint(x: $0.0, y: $0.1) }
@@ -131,6 +133,32 @@ nonisolated private enum GlyphData {
         "X": [pts((l, t), (r, b)), pts((r, t), (l, b))],
         "Y": [pts((l, t), (0.5, 0.5)), pts((r, t), (0.5, 0.5)), pts((0.5, 0.5), (0.5, b))],
         "Z": [pts((l, t), (r, t), (l, b), (r, b))],
+        "a": [arc(0.45, mid, 0.27, 0.215, from: 315, to: -45), pts((0.72, xh), (0.72, base))],
+        "b": [pts((0.28, asc), (0.28, base)), arc(0.52, mid, 0.24, 0.215, from: 180, to: 540)],
+        "c": [arc(0.55, mid, 0.27, 0.215, from: 320, to: 40)],
+        "d": [arc(0.45, mid, 0.27, 0.215, from: 315, to: -45), pts((0.72, asc), (0.72, base))],
+        "e": [pts((0.18, mid)) + arc(0.5, mid, 0.32, 0.215, from: 0, to: -320)],
+        "f": [arc(0.65, 0.25, 0.2, 0.2, from: 330, to: 180) + pts((0.45, base)), pts((0.22, xh), (0.72, xh))],
+        "g": [arc(0.45, mid, 0.27, 0.215, from: 315, to: -45), pts((0.72, xh), (0.72, 0.8)) + arc(0.47, 0.8, 0.25, 0.17, from: 0, to: 150)],
+        "h": [pts((0.25, asc), (0.25, base)), arc(0.5, 0.52, 0.25, 0.2, from: 180, to: 360) + pts((0.75, base))],
+        "i": [pts((0.5, xh), (0.5, base)), pts((0.5, 0.12), (0.5, 0.16))],
+        "j": [pts((0.55, xh), (0.55, 0.8)) + arc(0.3, 0.8, 0.25, 0.17, from: 0, to: 150), pts((0.55, 0.12), (0.55, 0.16))],
+        "k": [pts((0.25, asc), (0.25, base)), pts((0.72, xh), (0.25, 0.6)), pts((0.4, 0.5), (0.75, base))],
+        "l": [pts((0.5, asc), (0.5, base))],
+        "m": [pts((0.15, xh), (0.15, base)), arc(0.325, 0.5, 0.175, 0.18, from: 180, to: 360) + pts((0.5, base)), arc(0.675, 0.5, 0.175, 0.18, from: 180, to: 360) + pts((0.85, base))],
+        "n": [pts((0.25, xh), (0.25, base)), arc(0.5, 0.52, 0.25, 0.2, from: 180, to: 360) + pts((0.75, base))],
+        "o": [arc(0.5, mid, 0.3, 0.215, from: 270, to: -90)],
+        "p": [pts((0.28, xh), (0.28, desc)), arc(0.52, mid, 0.24, 0.215, from: 180, to: 540)],
+        "q": [arc(0.45, mid, 0.27, 0.215, from: 315, to: -45), pts((0.72, xh), (0.72, desc))],
+        "r": [pts((0.3, xh), (0.3, base)), arc(0.58, 0.52, 0.28, 0.2, from: 180, to: 300)],
+        "s": [arc(0.5, 0.428, 0.25, 0.108, from: 330, to: 90) + arc(0.5, 0.642, 0.25, 0.108, from: 270, to: 510)],
+        "t": [pts((0.45, 0.12)) + pts((0.45, 0.65)) + arc(0.65, 0.65, 0.2, 0.1, from: 180, to: 30), pts((0.2, xh), (0.72, xh))],
+        "u": [pts((0.25, xh), (0.25, 0.58)) + arc(0.5, 0.58, 0.25, 0.17, from: 180, to: 0), pts((0.75, xh), (0.75, base))],
+        "v": [pts((0.2, xh), (0.5, base), (0.8, xh))],
+        "w": [pts((0.12, xh), (0.3, base), (0.5, 0.45), (0.7, base), (0.88, xh))],
+        "x": [pts((0.2, xh), (0.8, base)), pts((0.8, xh), (0.2, base))],
+        "y": [pts((0.2, xh), (0.5, base)), pts((0.8, xh), (0.3, desc))],
+        "z": [pts((0.2, xh), (0.8, xh), (0.2, base), (0.8, base))],
         "0": [arc(0.5, 0.5, 0.32, 0.45, from: 270, to: -90)],
         "1": [pts((0.32, 0.22), (0.55, t), (0.55, b))],
         "2": [arc(0.5, 0.3, 0.32, 0.25, from: 190, to: 405) + pts((l, b), (r, b))],
