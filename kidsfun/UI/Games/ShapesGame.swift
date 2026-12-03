@@ -71,7 +71,7 @@ struct ShapesGame: View {
         if kind == round.target {
             found = true
             moveFocus($focus, to: .next)
-            Task { await speaker.say("Correct!") }
+            Task { await speaker.sayCorrect() }
         } else {
             wiggles[kind, default: 0] += 1
             Task { await speaker.say("That's a \(kind.name)") }

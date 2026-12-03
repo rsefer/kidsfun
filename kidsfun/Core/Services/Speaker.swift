@@ -18,6 +18,11 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         synthesizer.delegate = self
     }
 
+    /// What every find-the-… game says when the right thing is tapped.
+    func sayCorrect() async {
+        await say("Correct!")
+    }
+
     func say(_ text: String) async {
         stop()
         guard settings.speaksAloud, !text.isEmpty else { return }

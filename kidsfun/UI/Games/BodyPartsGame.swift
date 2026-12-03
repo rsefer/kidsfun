@@ -110,7 +110,7 @@ struct BodyPartsGame: View {
         if target.accepts(region.part) {
             found = true
             moveFocus($focus, to: .next)
-            Task { await speaker.say("Correct!") }
+            Task { await speaker.sayCorrect() }
         } else {
             wiggles[region.id, default: 0] += 1
             Task { await speaker.say(region.part.tapped) }
