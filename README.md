@@ -75,8 +75,12 @@ when the app sits on the top row: one row per category, each card showing the su
 opens the app on that slideshow through a `seferkidsfun://subject/<name>` link (`DeepLink`, handled in `RootView`).
 The extension shares its subjects and Wikipedia client with the app through the `Shared/` folder, which both targets
 build, so a new category appears in the Top Shelf automatically. The static images in `Icon.brandassets` remain as
-the fallback while the extension has nothing to show. The Top Shelf only runs on a real Apple TV, not in the
-simulator, and the first install registers the extra bundle id (`<app id>.TopShelf`) with your developer account.
+the fallback while the extension has nothing to show. The system loads the Top Shelf only while the app is focused
+on the top row of the home screen (in the tvOS simulator too), fetching about a second after focus and then every
+few minutes. The first install registers the extra bundle id (`<app id>.TopShelf`) with your developer account.
+
+The target must keep the `com.apple.product-type.app-extension` product type: with `tv-app-extension` the extension
+process exits at launch (status 3) and the home screen silently falls back to the static images.
 
 New top-level modes live in `FunMode` (`kidsfun/Core/Models/FunMode.swift`); add a case and a tab in `RootView`.
 
