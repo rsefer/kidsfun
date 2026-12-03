@@ -9,7 +9,7 @@ struct SlideView: View {
     @State private var loadFailed = false
     @State private var attempt = 0
 
-    private static let logger = Logger(subsystem: "com.seferdesign.kidsfun", category: "slides")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "KidsFun", category: "slides")
 
     var body: some View {
         ZStack(alignment: .bottom) {

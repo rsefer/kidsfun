@@ -170,3 +170,8 @@ Layout: `kidsfun/Core` (models, Wikipedia client, observable services, image pip
 `kidsfunTests` (Swift Testing), `Config` (xcconfig), `scripts` (simulator/device install and the dev watcher).
 
 Dependencies (Swift Package Manager): Kingfisher.
+
+## License
+
+MIT, see `LICENSE`. Photos are not part of this repository: they are fetched from Wikipedia and Wikimedia Commons at
+run time and remain under their own licenses.
