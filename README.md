@@ -155,6 +155,14 @@ make install-iphone      # build and install on every DEVICE_ID
 make install-appletv     # build and install on every TV_DEVICE_ID (new devices are registered automatically)
 ```
 
+Optionally, `simslim` can make the development simulators smaller and faster by turning off background
+services the app doesn't use. Keep the Siri & Intelligence category, which includes the speech the games rely on:
+
+```sh
+simslim on "$SIMULATOR_ID" --except siri
+simslim on "$TV_SIMULATOR_ID" --except siri
+```
+
 The iOS icon is `kidsfun/Icon.icon`; the tvOS icon (layered parallax stacks and Top Shelf images) is
 `kidsfun/Assets.xcassets/Icon.brandassets`, generated from the same cartoon faces (`Icon.icon/Assets/Boys.svg`) by `swift scripts/generate_tvos_icon.swift`.
 
