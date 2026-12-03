@@ -52,6 +52,9 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
 * **Shapes**: "Find the circle" with two (iPhone) or three (iPad, Apple TV) big shapes from circle, square, triangle,
   rectangle, star, heart, oval and diamond, each in its own soft color. Same gentle rules as Find the…: a wrong tap
   wiggles and names the shape, the right one gets the soft green outline and the arrow.
+* **Body Parts**: "Touch your nose" on a friendly cartoon child (hair, head, ears, eyes, nose, mouth, tummy, arms,
+  hands, legs, knees, feet). A wrong tap wiggles that part and says what it is ("That's your hair"); the right one
+  gets the soft green outline and the arrow. The figure lives in `Core/Models/BodyFigure.swift` as a list of regions.
 * **Counting**: one to ten stars, hearts, leaves, fish, moons or drops. Each tap counts one aloud and shows its number;
   when all are counted it says the total ("nine fish").
 * **Puzzles**: a photo cut into four pieces with one missing, and two pieces to pick from (the wrong one is from

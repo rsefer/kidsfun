@@ -8,6 +8,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
     case abcs
     case colors
     case shapes
+    case bodyParts
     case counting
     case puzzles
     case tracing
@@ -22,6 +23,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         case .abcs: "ABCs"
         case .colors: "Colors"
         case .shapes: "Shapes"
+        case .bodyParts: "Body Parts"
         case .counting: "Counting"
         case .puzzles: "Puzzles"
         case .tracing: "Tracing"
@@ -36,6 +38,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         case .abcs: "textformat.abc"
         case .colors: "paintpalette.fill"
         case .shapes: "square.on.circle.fill"
+        case .bodyParts: "figure.arms.open"
         case .counting: "123.rectangle.fill"
         case .puzzles: "puzzlepiece.fill"
         case .tracing: "scribble.variable"
@@ -50,6 +53,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         case .abcs: .pink
         case .colors: .green
         case .shapes: .red
+        case .bodyParts: .brown
         case .counting: .orange
         case .puzzles: .purple
         case .tracing: .blue
@@ -61,6 +65,7 @@ nonisolated enum Game: CaseIterable, Identifiable {
         case .sayTheName, .peekaboo, .findThe, .puzzles: .pictures
         case .abcs, .counting, .tracing: .lettersAndNumbers
         case .colors, .shapes: .colorsAndShapes
+        case .bodyParts: .myBody
         }
     }
 }
@@ -70,6 +75,7 @@ nonisolated enum GameCategory: CaseIterable, Identifiable {
     case pictures
     case lettersAndNumbers
     case colorsAndShapes
+    case myBody
 
     var id: Self { self }
 
@@ -78,6 +84,7 @@ nonisolated enum GameCategory: CaseIterable, Identifiable {
         case .pictures: String(localized: "Pictures")
         case .lettersAndNumbers: String(localized: "Letters & Numbers")
         case .colorsAndShapes: String(localized: "Colors & Shapes")
+        case .myBody: String(localized: "My Body")
         }
     }
 
