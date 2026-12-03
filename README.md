@@ -136,7 +136,10 @@ Everything comes from the English Wikipedia and Wikimedia Commons, with no API k
   URLs are built in a stable order so repeat requests hit the cache, and when offline the app falls back to
   whatever the cache still holds. A replayed slideshow works without a network.
 
-Wikimedia asks automated clients to identify themselves; the user agent is set in `WikimediaNetworking.userAgent`.
+Wikimedia asks automated clients to identify themselves; the user agent is set in `WikimediaNetworking.userAgent`
+(`Shared/Wikipedia/HTTPTransport.swift`). If you fork this, change it to name your own app and add a way to contact you,
+as [Wikimedia's user-agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy)
+asks.
 Photos are shown with their photographer's credit (the license is not shown).
 
 ## Development
