@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Main navigation: a tab bar (Liquid Glass on iPhone and iPad, top bar on Apple TV) with Photos, Games and Settings.
+/// Main navigation: a tab bar (Liquid Glass on iPhone and iPad, top bar on Apple TV) with Home, Photos, Games and Settings.
 struct RootView: View {
     private enum Tab: Hashable {
-        case photos, games, settings
+        case home, photos, games, settings
     }
 
-    @State private var selection = Tab.photos
+    @State private var selection = Tab.home
     @State private var selectedSource: SlideshowSource?
     @State private var settings: AppSettings
     @State private var settingsLock = SettingsLock()
@@ -22,10 +22,15 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selection) {
+            SwiftUI.Tab("Home", systemImage: "house", value: Tab.home) {
+                HomeView { mode in
+                    selection = tab(for: mode)
+                }
+            }
             SwiftUI.Tab(String(localized: FunMode.photos.title), systemImage: FunMode.photos.systemImage, value: Tab.photos) {
                 PhotosHomeView(selectedSource: $selectedSource)
             }
-            SwiftUI.Tab("Games", systemImage: "gamecontroller", value: Tab.games) {
+            SwiftUI.Tab(String(localized: FunMode.games.title), systemImage: FunMode.games.systemImage, value: Tab.games) {
                 GamesHomeView()
             }
             SwiftUI.Tab("Settings", systemImage: "gearshape", value: Tab.settings) {
@@ -43,6 +48,13 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) {
             if scenePhase == .background { settingsLock.lock() }
+        }
+    }
+
+    private func tab(for mode: FunMode) -> Tab {
+        switch mode {
+        case .photos: .photos
+        case .games: .games
         }
     }
 }

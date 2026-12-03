@@ -58,8 +58,9 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
 
 ## Navigation and Settings
 
-`RootView` is a `TabView` (a Liquid Glass tab bar on iPhone/iPad, a top bar on Apple TV) with **Photos**, **Games** and
-**Settings**. Settings is for parents, so on iPhone and iPad it stays behind Face ID, Touch ID or the device passcode
+`RootView` is a `TabView` (a Liquid Glass tab bar on iPhone/iPad, a top bar on Apple TV) with **Home**, **Photos**,
+**Games** and **Settings**. Home (`HomeView`) is where the app opens: one big card for each section (`FunMode`, so
+Settings isn't one) that jumps to that tab. Settings is for parents, so on iPhone and iPad it stays behind Face ID, Touch ID or the device passcode
 (`SettingsLock`, LocalAuthentication) and re-locks when you leave the tab or the app goes to the background. If the
 device has no passcode at all, Settings opens without asking. tvOS has no LocalAuthentication, so Settings is not
 locked there. Settings (`AppSettings`, stored in `UserDefaults`):
@@ -84,7 +85,7 @@ few minutes. The first install registers the extra bundle id (`<app id>.TopShelf
 The target must keep the `com.apple.product-type.app-extension` product type: with `tv-app-extension` the extension
 process exits at launch (status 3) and the home screen silently falls back to the static images.
 
-New top-level modes live in `FunMode` (`kidsfun/Core/Models/FunMode.swift`); add a case and a tab in `RootView`.
+New top-level sections live in `FunMode` (`kidsfun/Core/Models/FunMode.swift`); add a case (it gets a Home card automatically) and a tab in `RootView`.
 
 ## Where photos come from
 

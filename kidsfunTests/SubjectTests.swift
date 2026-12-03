@@ -87,4 +87,8 @@ struct SubjectTests {
     @Test func photosIsTheDefaultMode() {
         #expect(FunMode.default == .photos)
     }
+
+    @Test func homeOffersPhotosAndGames() {
+        #expect(FunMode.allCases == [.photos, .games])
+    }
 }
