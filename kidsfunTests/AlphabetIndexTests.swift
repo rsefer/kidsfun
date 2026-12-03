@@ -21,8 +21,8 @@ struct AlphabetIndexTests {
         }
     }
 
-    @Test func catalogCoversMostOfTheAlphabet() {
+    @Test func catalogCoversTheWholeAlphabet() {
         let all = PhotoCategory.all.flatMap(\.subjects)
-        #expect(AlphabetIndex(subjects: all).letters.count >= 18)
+        #expect(String(AlphabetIndex(subjects: all).letters) == "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     }
 }

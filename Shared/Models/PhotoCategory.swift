@@ -119,6 +119,38 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
                 "Penguins are fast, graceful swimmers.",
             ]
         ),
+        Subject(
+            name: "Iguana", articles: ["Iguana", "Green iguana"],
+            funFacts: [
+                "Iguanas can stay underwater for a long time, up to about 30 minutes.",
+                "An iguana can drop its tail to escape, and then grow a new one.",
+                "Iguanas have a special spot on top of their head that senses light and shadows.",
+            ]
+        ),
+        Subject(
+            name: "Kangaroo", articles: ["Kangaroo", "Red kangaroo", "Eastern grey kangaroo"],
+            funFacts: [
+                "Baby kangaroos are called joeys. A newborn joey is only about the size of a jellybean.",
+                "A big kangaroo can leap about 9 meters (30 feet) in a single bound.",
+                "Kangaroos can't walk backward.",
+            ]
+        ),
+        Subject(
+            name: "Quokka", articles: ["Quokka"],
+            funFacts: [
+                "Quokkas are called the world's happiest animal because they look like they're smiling.",
+                "Quokkas live on islands off the coast of Western Australia, like Rottnest Island.",
+                "Quokka mothers carry their babies in a pouch, just like kangaroos.",
+            ]
+        ),
+        Subject(
+            name: "X-ray Tetra", articles: ["X-ray tetra"], keywords: ["x-ray tetra", "pristella"],
+            funFacts: [
+                "An X-ray tetra's skin is see-through, so you can spot its bones inside.",
+                "X-ray tetras are tiny, only about 5 centimeters (2 inches) long.",
+                "X-ray tetras swim together in groups called schools.",
+            ]
+        ),
     ])
 
     /// Dinosaurs are pictured by Commons' curated "life restorations" (artwork) and "models" (photos of life-size
@@ -384,6 +416,14 @@ nonisolated struct PhotoCategory: Identifiable, Hashable, Sendable {
                 "Llamas hum to each other.",
                 "Llamas come from the Andes mountains in South America.",
                 "Some farmers keep llamas to guard their sheep.",
+            ]
+        ),
+        Subject(
+            name: "Yak", articles: ["Yak", "Domestic yak"],
+            funFacts: [
+                "Yaks live high in the mountains, where the air is thin and very cold.",
+                "A thick, shaggy coat keeps yaks warm even in freezing weather.",
+                "Yaks have big lungs and hearts that help them breathe in the thin mountain air.",
             ]
         ),
     ])

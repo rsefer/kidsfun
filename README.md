@@ -6,10 +6,11 @@ A small SwiftUI app for iPhone, iPad and Apple TV (iOS / tvOS 27+, Swift 6) with
 
 * **Photos** (default): subjects grouped under category headings, each card showing its lead Wikipedia photo and
   name. Categories so far:
-  * **Animals**: Gorilla, Lion, Tiger, Hippo, Rhino, Elephant, Giraffe, Zebra, Cheetah, Panda, Polar Bear, Penguin.
+  * **Animals**: Gorilla, Lion, Tiger, Hippo, Rhino, Elephant, Giraffe, Zebra, Cheetah, Panda, Polar Bear, Penguin, Iguana,
+    Kangaroo, Quokka, X-ray Tetra.
   * **Ocean Animals**: Clownfish, Dolphin, Jellyfish, Manta Ray, Octopus, Orca, Sea Otter, Sea Turtle, Seahorse, Shark,
     Starfish, Whale.
-  * **Farm Animals**: Chicken, Cow, Donkey, Duck, Goat, Horse, Llama, Pig, Sheep, Turkey.
+  * **Farm Animals**: Chicken, Cow, Donkey, Duck, Goat, Horse, Llama, Pig, Sheep, Turkey, Yak.
   * **Dinosaurs**: T. rex, Triceratops, Stegosaurus, Velociraptor, Brachiosaurus, Ankylosaurus, Spinosaurus,
     Diplodocus, Parasaurolophus, Allosaurus.
   * **Space**: the Sun, Moon, Earth, the other planets, Pluto, the Space Station, the Space Shuttle and Astronauts.
@@ -44,7 +45,7 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
 * **Find the…**: "Find the Lion" with two (iPhone) or three (iPad, Apple TV) pictures. A wrong tap wiggles and names
   what was tapped; the right one gets a soft green outline and the arrow. No score.
 * **ABCs**: A to Z, each letter with a picture from any category that starts with it ("A is for Airplane"). Letters
-  nothing starts with (currently I, K, Q, X, Y) are skipped. Tap the picture to hear it again; the arrow moves on.
+  nothing starts with are skipped (none at the moment). Tap the picture to hear it again; the arrow moves on.
 * **Colors**: one big swatch at a time (red, orange, yellow, green, blue, purple, pink, brown, black, white) that
   says its name when it appears and when tapped.
 * **Counting**: one to ten stars, hearts, leaves, fish, moons or drops. Each tap counts one aloud and shows its number;
