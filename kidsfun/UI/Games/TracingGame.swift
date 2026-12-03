@@ -34,7 +34,7 @@ struct TracingGame: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            Spacer(minLength: 64)
+            Spacer(minLength: 0)
             if let glyph {
                 Text(canTrace ? "Trace \(String(glyph.character))" : "Watch \(String(glyph.character))")
                     .font(.gameWord)

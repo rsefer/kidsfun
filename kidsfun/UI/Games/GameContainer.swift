@@ -11,11 +11,18 @@ struct GameContainer<Content: View>: View {
     @State private var showsGate = false
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack {
             GameBackground()
-            content
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            closeButton
+            VStack(spacing: 0) {
+                // Apple TV's focus engine only moves to views directly in the direction pressed, so the Close button
+                // and the game each fill a focus section; otherwise Down from the corner never reaches the game.
+                closeButton
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tvFocusSection()
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .tvFocusSection()
+            }
         }
         .sheet(isPresented: $showsGate) {
             ParentGateView(
@@ -36,7 +43,7 @@ struct GameContainer<Content: View>: View {
         Button("Close", systemImage: "xmark", action: requestClose)
             .labelStyle(.iconOnly)
             .buttonStyle(.glass)
-            .padding(PlatformMetrics.screenPadding)
+            .padding([.top, .leading], PlatformMetrics.screenPadding)
             .accessibilityHint(settings.requiresParentGate ? "Asks a grown-up question first" : "Leaves the game")
     }
 
@@ -59,5 +66,16 @@ struct GameBackground: View {
         )
         .background(.background)
         .ignoresSafeArea()
+    }
+}
+
+private extension View {
+    /// Groups a region for Apple TV's focus engine (see `GameContainer`); iOS has no focus sections.
+    func tvFocusSection() -> some View {
+        #if os(tvOS)
+        focusSection()
+        #else
+        self
+        #endif
     }
 }

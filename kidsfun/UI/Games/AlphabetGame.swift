@@ -18,7 +18,7 @@ struct AlphabetGame: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Spacer(minLength: 64)
+            Spacer(minLength: 0)
             if let letter, let subject {
                 Text("\(String(letter))\(String(letter).lowercased())")
                     .font(.system(size: 150, weight: .heavy, design: .rounded))

@@ -14,7 +14,7 @@ struct SayTheNameGame: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            Spacer(minLength: 64)
+            Spacer(minLength: 0)
             if let current {
                 Button {
                     Task { await speaker.say(current.spokenName) }

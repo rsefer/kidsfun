@@ -9,10 +9,17 @@ struct PuzzleGame: View {
     @State private var deck: GameDeck<Subject>
     @State private var round: PuzzleRound?
     @State private var isSolved = false
+    @FocusState private var focus: Focus?
+
+    /// Where Apple TV's focus should sit: on a piece while choosing, on the arrow once solved.
+    private enum Focus: Hashable {
+        case piece(PuzzlePiece.ID)
+        case next
+    }
     @State private var wiggles: [PuzzlePiece.ID: Int] = [:]
 
     #if os(tvOS)
-    private let maxBoardWidth: CGFloat = 560
+    private let maxBoardWidth: CGFloat = 520
     #else
     private let maxBoardWidth: CGFloat = 640
     #endif
@@ -27,7 +34,7 @@ struct PuzzleGame: View {
         GeometryReader { proxy in
             let layout = PuzzleLayout(width: min(proxy.size.width, maxBoardWidth), gap: gap)
             VStack(spacing: 28) {
-                Spacer(minLength: 64)
+                Spacer(minLength: 0)
                 if let round {
                     board(for: round, layout: layout)
                     if isSolved {
@@ -41,6 +48,7 @@ struct PuzzleGame: View {
                 }
                 Spacer()
                 GameNextButton(action: advance)
+                    .focused($focus, equals: .next)
                     .opacity(isSolved ? 1 : 0)
                     .disabled(!isSolved)
             }
@@ -77,6 +85,7 @@ struct PuzzleGame: View {
                     PuzzlePieceView(piece: piece, layout: layout)
                 }
                 .cardButtonStyle()
+                .focused($focus, equals: .piece(piece.id))
                 .wiggle(trigger: wiggles[piece.id, default: 0])
                 .accessibilityLabel("Puzzle piece")
             }
@@ -86,6 +95,7 @@ struct PuzzleGame: View {
     private func choose(_ piece: PuzzlePiece, in round: PuzzleRound) {
         if piece == round.missing {
             withAnimation(reduceMotion ? nil : .smooth(duration: 0.4)) { isSolved = true }
+            moveFocus($focus, to: .next)
             Task { await speaker.say(round.subject.spokenName) }
         } else {
             wiggles[piece.id, default: 0] += 1
@@ -98,6 +108,7 @@ struct PuzzleGame: View {
             isSolved = false
             round = PuzzleRound.make(subject: subject, from: subjects)
         }
+        moveFocus($focus, to: round?.choices.first.map { .piece($0.id) })
     }
 }
 

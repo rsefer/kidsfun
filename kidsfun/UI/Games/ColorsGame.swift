@@ -8,7 +8,7 @@ struct ColorsGame: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            Spacer(minLength: 64)
+            Spacer(minLength: 0)
             if let current {
                 Button {
                     Task { await speaker.say(current.name) }

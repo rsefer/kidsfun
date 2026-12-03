@@ -14,9 +14,17 @@ struct PeekabooGame: View {
         _deck = State(initialValue: GameDeck(subjects))
     }
 
+    @FocusState private var focus: Focus?
+
+    /// Where Apple TV's focus should sit: on the cover until it's lifted, then on the arrow.
+    private enum Focus: Hashable {
+        case cover
+        case next
+    }
+
     var body: some View {
         VStack(spacing: 24) {
-            Spacer(minLength: 64)
+            Spacer(minLength: 0)
             if let current {
                 ZStack {
                     GamePhoto(subject: current)
@@ -36,6 +44,7 @@ struct PeekabooGame: View {
             }
             Spacer()
             GameNextButton(action: advance)
+                .focused($focus, equals: .next)
                 .opacity(isRevealed ? 1 : 0)
                 .disabled(!isRevealed)
         }
@@ -60,6 +69,7 @@ struct PeekabooGame: View {
                 .clipShape(.rect(cornerRadius: PlatformMetrics.cardCornerRadius * 1.5))
         }
         .cardButtonStyle()
+        .focused($focus, equals: .cover)
         .accessibilityLabel("Hidden picture")
         .accessibilityHint("Lifts the cover")
         .transition(.scale(scale: 1.08).combined(with: .opacity))
@@ -70,6 +80,7 @@ struct PeekabooGame: View {
         withAnimation(reduceMotion ? nil : .smooth(duration: 0.45)) {
             isRevealed = true
         }
+        moveFocus($focus, to: .next)
         Task { await speaker.say("Peekaboo! \(current.spokenName)!") }
     }
 
@@ -78,5 +89,6 @@ struct PeekabooGame: View {
             isRevealed = false
             current = deck.next()
         }
+        moveFocus($focus, to: .cover)
     }
 }

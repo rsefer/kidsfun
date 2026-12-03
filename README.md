@@ -33,7 +33,9 @@ To add a category or subject, edit `kidsfun/Core/Models/PhotoCategory.swift`.
 The **Games** tab holds very simple, low-stimulation games for toddlers: big targets, single taps (no dragging or
 swiping), no timers, scores or fail sounds. Voices are synthesized on device (`Speaker`, AVSpeechSynthesizer) for now.
 Every game runs inside `GameContainer`, whose Close button (and the Menu button on Apple TV) asks a grown-up sum
-(`ParentGateView`) unless the parent gate is turned off in Settings. To add a game, add a case to `Game`
+(`ParentGateView`) unless the parent gate is turned off in Settings. On Apple TV the games are driven with the remote's focus: the Close button and the game each sit in their own focus
+section (otherwise Down from the corner never reaches the game), and the games that hide or disable a button after a
+tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`moveFocus`). To add a game, add a case to `Game`
 (`kidsfun/Core/Models/Game.swift`) and fill in its title, symbol, tint and view.
 
 * **Say the Name**: a big photo that says its name when it appears and whenever it's tapped; the arrow shows another

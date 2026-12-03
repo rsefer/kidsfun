@@ -74,6 +74,16 @@ struct GameNextButton: View {
     }
 }
 
+/// Hands Apple TV's focus to `value` once the view has updated: a view that is hidden or disabled can't take it yet,
+/// and focus is otherwise lost when the focused view disappears.
+@MainActor
+func moveFocus<Value: Hashable>(_ focus: FocusState<Value?>.Binding, to value: Value?) {
+    Task {
+        try? await Task.sleep(for: .milliseconds(150))
+        focus.wrappedValue = value
+    }
+}
+
 extension Font {
     /// The big friendly word a game shows under its picture.
     static var gameWord: Font {

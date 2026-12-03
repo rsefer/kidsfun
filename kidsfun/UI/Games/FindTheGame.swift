@@ -9,6 +9,13 @@ struct FindTheGame: View {
     @State private var deck: GameDeck<Subject>
     @State private var round: FindTheRound?
     @State private var found = false
+    @FocusState private var focus: Focus?
+
+    /// Where Apple TV's focus should sit: on a picture while looking, on the arrow once found.
+    private enum Focus: Hashable {
+        case choice(Subject.ID)
+        case next
+    }
     @State private var wiggles: [Subject.ID: Int] = [:]
 
     init(subjects: [Subject]) {
@@ -20,7 +27,7 @@ struct FindTheGame: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            Spacer(minLength: 64)
+            Spacer(minLength: 0)
             if let round {
                 Button {
                     Task { await speaker.say("Find the \(round.target.spokenName)") }
@@ -38,6 +45,7 @@ struct FindTheGame: View {
             }
             Spacer()
             GameNextButton(action: advance)
+                .focused($focus, equals: .next)
                 .opacity(found ? 1 : 0)
                 .disabled(!found)
         }
@@ -64,6 +72,7 @@ struct FindTheGame: View {
                         }
                 }
                 .cardButtonStyle()
+                .focused($focus, equals: .choice(subject.id))
                 .wiggle(trigger: wiggles[subject.id, default: 0])
                 .accessibilityLabel(Text(subject.name))
             }
@@ -73,6 +82,7 @@ struct FindTheGame: View {
     private func choose(_ subject: Subject, in round: FindTheRound) {
         if subject == round.target {
             found = true
+            moveFocus($focus, to: .next)
             Task { await speaker.say("Yes! \(subject.spokenName)!") }
         } else {
             wiggles[subject.id, default: 0] += 1
@@ -84,5 +94,6 @@ struct FindTheGame: View {
         guard let target = deck.next() else { return }
         found = false
         round = FindTheRound.make(target: target, from: subjects, choiceCount: choiceCount)
+        moveFocus($focus, to: round?.choices.first.map { .choice($0.id) })
     }
 }
