@@ -5,12 +5,12 @@ struct GamesHomeView: View {
     @State private var activeGame: Game?
     @Environment(PhotoCatalog.self) private var catalog
 
-    private let columns = [
-        GridItem(
-            .adaptive(minimum: PlatformMetrics.gridMinimum, maximum: PlatformMetrics.gridMaximum),
-            spacing: PlatformMetrics.gridSpacing
-        )
-    ]
+    /// Game tiles are bigger than photo cards so the titles never get squeezed: one column on iPhone.
+    #if os(tvOS)
+    private let columns = [GridItem(.adaptive(minimum: 480, maximum: 640), spacing: PlatformMetrics.gridSpacing)]
+    #else
+    private let columns = [GridItem(.adaptive(minimum: 280, maximum: 460), spacing: PlatformMetrics.gridSpacing)]
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -40,21 +40,30 @@ private struct GameCard: View {
     let game: Game
     let action: () -> Void
 
+    #if os(tvOS)
+    private static let symbolSize: CGFloat = 96
+    private static let titleSize: CGFloat = 52
+    #else
+    private static let symbolSize: CGFloat = 72
+    private static let titleSize: CGFloat = 36
+    #endif
+
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 12) {
+            VStack(spacing: 14) {
                 Image(systemName: game.systemImage)
-                    .font(.system(size: 52))
+                    .font(.system(size: Self.symbolSize))
                     .symbolRenderingMode(.hierarchical)
                 Text(game.title)
-                    .font(.title2.bold())
-                    .fontDesign(.rounded)
+                    .font(.system(size: Self.titleSize, weight: .bold, design: .rounded))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
                     .multilineTextAlignment(.center)
             }
             .foregroundStyle(.white)
             .padding()
             .frame(maxWidth: .infinity)
-            .aspectRatio(4 / 3, contentMode: .fit)
+            .aspectRatio(3 / 2, contentMode: .fit)
             .background(game.tint.gradient, in: .rect(cornerRadius: PlatformMetrics.cardCornerRadius))
         }
         .cardButtonStyle()
