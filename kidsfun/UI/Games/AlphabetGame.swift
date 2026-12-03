@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A to Z, one letter at a time, each with a picture (from any category) that starts with it. Tap the picture to
-/// hear "A. A is for Airplane."; the arrow moves to the next letter and loops back to A after the last.
+/// hear "A is for Airplane."; the arrow moves to the next letter and loops back to A after the last.
 struct AlphabetGame: View {
     private let index: AlphabetIndex
     @Environment(Speaker.self) private var speaker
@@ -53,7 +53,7 @@ struct AlphabetGame: View {
     }
 
     private func speak(_ letter: Character, _ subject: Subject) async {
-        await speaker.say("\(AlphabetIndex.spokenName(of: letter)). \(AlphabetIndex.spokenName(of: letter)) is for \(subject.spokenName).")
+        await speaker.say("\(AlphabetIndex.spokenName(of: letter)) is for \(subject.spokenName).")
     }
 
     private func advance() {
