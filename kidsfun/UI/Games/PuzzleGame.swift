@@ -22,15 +22,25 @@ struct PuzzleGame: View {
     /// The TV is wide, so the pieces sit beside the board and both can be big.
     private let choicesBesideBoard = true
     private let gap: CGFloat = 32
+    /// The puzzle wants every point it can get, so it keeps less margin than the other games.
+    private let screenPadding: CGFloat = 24
     #else
     private let choicesBesideBoard = false
     private let gap: CGFloat = 12
+    private let screenPadding = PlatformMetrics.screenPadding
     #endif
     private let maxBoardWidth: CGFloat = 640
+    /// Each piece's scale relative to the board's, and the space between board and pieces.
+    private let pieceScale: CGFloat = 0.55
+    private let boardSpacing: CGFloat = 60
     /// Room the number under each piece takes, including its gap to the piece.
+    #if os(tvOS)
+    private static let numberHeight: CGFloat = 56
+    #else
     private static let numberHeight: CGFloat = 36
+    #endif
     /// Space the Next arrow and the word under the board take on a TV, when the board is sized to the screen's height.
-    private let reservedHeight: CGFloat = 220
+    private let reservedHeight: CGFloat = 200
 
     init(subjects: [Subject]) {
         self.subjects = subjects
@@ -39,18 +49,20 @@ struct PuzzleGame: View {
 
     var body: some View {
         GeometryReader { proxy in
+            // Beside the board: the board plus two pieces and the gaps fill the width, unless the height runs out first.
+            let widthForBoard = (proxy.size.width - boardSpacing - gap) / (1 + 2 * 0.6875 * pieceScale)
             let width = choicesBesideBoard
-                ? min(proxy.size.width * 0.5, (proxy.size.height - reservedHeight) * 4 / 3)
+                ? min(widthForBoard, (proxy.size.height - reservedHeight) * 4 / 3)
                 : min(proxy.size.width, maxBoardWidth)
             let layout = PuzzleLayout(width: width)
             let choiceLayout = choicesBesideBoard
-                ? PuzzleLayout(width: width / 2)
+                ? PuzzleLayout(width: width * pieceScale)
                 : choiceLayout(boardWidth: width, availableHeight: proxy.size.height - layout.board.height)
             VStack(spacing: 28) {
                 Spacer(minLength: 0)
                 if let round {
                     if choicesBesideBoard {
-                        HStack(spacing: 80) {
+                        HStack(spacing: boardSpacing) {
                             board(for: round, layout: layout)
                             if !isSolved { choices(for: round, layout: choiceLayout) }
                         }
@@ -73,7 +85,7 @@ struct PuzzleGame: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .padding(PlatformMetrics.screenPadding)
+        .padding(screenPadding)
         // When the chosen piece leaves, Apple TV re-picks focus on its own; steer it to the arrow, not the Close button.
         .defaultFocus($focus, isSolved ? .next : round?.choices.first.map { .piece($0.id) }, priority: .userInitiated)
         .task {
