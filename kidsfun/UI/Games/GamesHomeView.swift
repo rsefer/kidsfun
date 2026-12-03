@@ -5,12 +5,12 @@ struct GamesHomeView: View {
     @State private var activeGame: Game?
     @Environment(PhotoCatalog.self) private var catalog
 
-    /// Game tiles are bigger than photo cards so the titles never get squeezed: one column on iPhone.
-    #if os(tvOS)
-    private let columns = [GridItem(.adaptive(minimum: 480, maximum: 640), spacing: PlatformMetrics.gridSpacing)]
-    #else
-    private let columns = [GridItem(.adaptive(minimum: 280, maximum: 460), spacing: PlatformMetrics.gridSpacing)]
-    #endif
+    private let columns = [
+        GridItem(
+            .adaptive(minimum: PlatformMetrics.gridMinimum, maximum: PlatformMetrics.gridMaximum),
+            spacing: PlatformMetrics.gridSpacing
+        )
+    ]
 
     var body: some View {
         NavigationStack {
@@ -41,30 +41,33 @@ private struct GameCard: View {
     let action: () -> Void
 
     #if os(tvOS)
-    private static let symbolSize: CGFloat = 96
-    private static let titleSize: CGFloat = 52
+    private static let symbolSize: CGFloat = 64
+    private static let titleSize: CGFloat = 38
     #else
-    private static let symbolSize: CGFloat = 72
-    private static let titleSize: CGFloat = 36
+    private static let symbolSize: CGFloat = 40
+    private static let titleSize: CGFloat = 21
     #endif
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 14) {
-                Image(systemName: game.systemImage)
-                    .font(.system(size: Self.symbolSize))
-                    .symbolRenderingMode(.hierarchical)
-                Text(game.title)
-                    .font(.system(size: Self.titleSize, weight: .bold, design: .rounded))
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-            }
-            .foregroundStyle(.white)
-            .padding()
-            .frame(maxWidth: .infinity)
-            .aspectRatio(3 / 2, contentMode: .fit)
-            .background(game.tint.gradient, in: .rect(cornerRadius: PlatformMetrics.cardCornerRadius))
+            // Size the tile first, then lay the content over it, so every tile is exactly the same size.
+            Color.clear
+                .aspectRatio(4 / 3, contentMode: .fit)
+                .overlay {
+                    VStack(spacing: 8) {
+                        Image(systemName: game.systemImage)
+                            .font(.system(size: Self.symbolSize))
+                            .symbolRenderingMode(.hierarchical)
+                        Text(game.title)
+                            .font(.system(size: Self.titleSize, weight: .bold, design: .rounded))
+                            .minimumScaleFactor(0.6)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                }
+                .background(game.tint.gradient, in: .rect(cornerRadius: PlatformMetrics.cardCornerRadius))
         }
         .cardButtonStyle()
         .accessibilityLabel(Text(game.title))
