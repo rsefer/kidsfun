@@ -76,7 +76,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
 extension Subject {
     /// The name as it should be spoken ("T. rex" would otherwise be read with a stop).
-    var spokenName: String {
+    nonisolated var spokenName: String {
         name.replacing(".", with: "")
     }
 }

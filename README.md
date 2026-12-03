@@ -41,6 +41,8 @@ Every game runs inside `GameContainer`, whose Close button (and the Menu button 
 * **Peekaboo**: a soft cover hides a picture; one tap lifts it ("Peekaboo!" and the name), then the arrow hides the next.
 * **Find the…**: "Find the Lion" with two (iPhone) or three (iPad, Apple TV) pictures. A wrong tap wiggles and names
   what was tapped; the right one gets a soft green outline and the arrow. No score.
+* **ABCs**: A to Z, each letter with a picture from any category that starts with it ("A is for Airplane"). Letters
+  nothing starts with (currently I, K, Q, X, Y) are skipped. Tap the picture to hear it again; the arrow moves on.
 
 ## Navigation and Settings
 
