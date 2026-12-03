@@ -44,6 +44,7 @@ struct GamePhoto: View {
                     PhotoPlaceholder()
                 }
             }
+            .background(.white)
             .clipShape(.rect(cornerRadius: PlatformMetrics.cardCornerRadius * 1.5))
     }
 }
@@ -73,5 +74,34 @@ extension Font {
         #else
         .system(size: 52, weight: .bold, design: .rounded)
         #endif
+    }
+}
+
+extension View {
+    /// A short, gentle side-to-side wiggle each time `trigger` changes — the only feedback a wrong tap gets.
+    func wiggle(trigger: Int) -> some View {
+        modifier(WiggleModifier(trigger: trigger))
+    }
+}
+
+private struct WiggleModifier: ViewModifier {
+    let trigger: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+        } else {
+            content.keyframeAnimator(initialValue: 0.0, trigger: trigger) { view, offset in
+                view.offset(x: offset)
+            } keyframes: { _ in
+                KeyframeTrack {
+                    CubicKeyframe(-10, duration: 0.08)
+                    CubicKeyframe(10, duration: 0.12)
+                    CubicKeyframe(-6, duration: 0.1)
+                    CubicKeyframe(0, duration: 0.08)
+                }
+            }
+        }
     }
 }

@@ -1,0 +1,88 @@
+import SwiftUI
+
+/// "Find the Lion": a few pictures, one right answer. A wrong tap just wiggles and names what was tapped; the right
+/// tap says so and shows the arrow. There's no score and no failing.
+struct FindTheGame: View {
+    let subjects: [Subject]
+    @Environment(Speaker.self) private var speaker
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var deck: GameDeck<Subject>
+    @State private var round: FindTheRound?
+    @State private var found = false
+    @State private var wiggles: [Subject.ID: Int] = [:]
+
+    init(subjects: [Subject]) {
+        self.subjects = subjects
+        _deck = State(initialValue: GameDeck(subjects))
+    }
+
+    private var choiceCount: Int { sizeClass == .compact ? 2 : 3 }
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Spacer(minLength: 64)
+            if let round {
+                Button {
+                    Task { await speaker.say("Find the \(round.target.spokenName)") }
+                } label: {
+                    Label("Find the \(round.target.name)", systemImage: "speaker.wave.2.fill")
+                        .font(.gameWord)
+                        .minimumScaleFactor(0.4)
+                        .lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Says it again")
+
+                choicesLayout(round)
+                    .frame(maxWidth: 1200)
+            }
+            Spacer()
+            GameNextButton(action: advance)
+                .opacity(found ? 1 : 0)
+                .disabled(!found)
+        }
+        .padding(PlatformMetrics.screenPadding)
+        .task {
+            if round == nil { advance() }
+        }
+        .task(id: round?.target.id) {
+            if let round { await speaker.say("Find the \(round.target.spokenName)") }
+        }
+    }
+
+    private func choicesLayout(_ round: FindTheRound) -> some View {
+        let layout = sizeClass == .compact ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(spacing: 28))
+        return layout {
+            ForEach(round.choices) { subject in
+                Button { choose(subject, in: round) } label: {
+                    GamePhoto(subject: subject)
+                        .overlay {
+                            if found && subject == round.target {
+                                RoundedRectangle(cornerRadius: PlatformMetrics.cardCornerRadius * 1.5)
+                                    .strokeBorder(.green.opacity(0.6), lineWidth: 8)
+                            }
+                        }
+                }
+                .cardButtonStyle()
+                .wiggle(trigger: wiggles[subject.id, default: 0])
+                .accessibilityLabel(Text(subject.name))
+            }
+        }
+    }
+
+    private func choose(_ subject: Subject, in round: FindTheRound) {
+        if subject == round.target {
+            found = true
+            Task { await speaker.say("Yes! \(subject.spokenName)!") }
+        } else {
+            wiggles[subject.id, default: 0] += 1
+            Task { await speaker.say("That's a \(subject.spokenName)") }
+        }
+    }
+
+    private func advance() {
+        guard let target = deck.next() else { return }
+        found = false
+        round = FindTheRound.make(target: target, from: subjects, choiceCount: choiceCount)
+    }
+}

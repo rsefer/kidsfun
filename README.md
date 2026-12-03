@@ -39,6 +39,8 @@ Every game runs inside `GameContainer`, whose Close button (and the Menu button 
 * **Say the Name**: a big photo that says its name when it appears and whenever it's tapped; the arrow shows another
   one. Every picture is shown once before any repeats. No fun facts.
 * **Peekaboo**: a soft cover hides a picture; one tap lifts it ("Peekaboo!" and the name), then the arrow hides the next.
+* **Find the…**: "Find the Lion" with two (iPhone) or three (iPad, Apple TV) pictures. A wrong tap wiggles and names
+  what was tapped; the right one gets a soft green outline and the arrow. No score.
 
 ## Navigation and Settings
 
