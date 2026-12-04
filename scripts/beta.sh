@@ -14,6 +14,9 @@ case "$platform" in
   *) echo "Usage: $0 ios|tvos" >&2; exit 64 ;;
 esac
 
+# Xcode's export step shells out to rsync and fails ("Copy failed") when Homebrew's rsync 3.x shadows the system one.
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
