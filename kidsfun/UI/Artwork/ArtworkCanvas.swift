@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The shape every picture has, so the same stickers land in the same places on a phone and on a TV.
-enum ArtworkLayout {
+nonisolated enum ArtworkLayout {
     static let aspectRatio: CGFloat = 4 / 3
 
     /// A sticker at standard size is this wide, in a picture `width` wide.

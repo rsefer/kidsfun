@@ -13,7 +13,7 @@ enum FunMode: String, CaseIterable, Identifiable {
         switch self {
         case .photos: "Photos"
         case .games: "Games"
-        case .artwork: "Artwork"
+        case .artwork: "Art"
         }
     }
 

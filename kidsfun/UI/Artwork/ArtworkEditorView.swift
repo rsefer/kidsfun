@@ -1,12 +1,35 @@
 import SwiftUI
 
+/// How the editor divides its space: the picture gets as much as it can, in whichever arrangement makes it biggest, and
+/// the sticker tray takes what's left (beside the picture, or below it).
+nonisolated struct ArtworkEditorLayout: Equatable {
+    let isBeside: Bool
+    let canvas: CGSize
+    /// The tray's width when beside the picture, its height when below.
+    let trayLength: CGFloat
+
+    static func best(in size: CGSize, spacing: CGFloat, minTrayWidth: CGFloat, minTrayHeight: CGFloat) -> ArtworkEditorLayout {
+        let beside = fit(CGSize(width: size.width - minTrayWidth - spacing, height: size.height))
+        let below = fit(CGSize(width: size.width, height: size.height - minTrayHeight - spacing))
+        if beside.width > below.width {
+            return ArtworkEditorLayout(isBeside: true, canvas: beside, trayLength: size.width - beside.width - spacing)
+        }
+        return ArtworkEditorLayout(isBeside: false, canvas: below, trayLength: size.height - below.height - spacing)
+    }
+
+    /// The largest picture-shaped rectangle inside `available`.
+    private static func fit(_ available: CGSize) -> CGSize {
+        let width = max(0, min(available.width, available.height * ArtworkLayout.aspectRatio))
+        return CGSize(width: width, height: width / ArtworkLayout.aspectRatio)
+    }
+}
+
 /// Where a picture is made: stick stickers on from the tray, then move, resize and turn them. On a touch screen you drag,
-/// pinch and twist; every screen (and Apple TV's remote) also gets buttons, and VoiceOver gets actions.
+/// pinch and twist; VoiceOver gets actions, and Apple TV's remote gets arrow buttons since it can't touch a sticker.
 struct ArtworkEditorView: View {
     let artworkID: Artwork.ID
 
     @Environment(ArtworkStore.self) private var store
-    @Environment(Speaker.self) private var speaker
     @Environment(\.dismiss) private var dismiss
     @State private var selection: StickerPlacement.ID?
     @State private var categoryID = StickerCatalog.categories[0].id
@@ -16,9 +39,15 @@ struct ArtworkEditorView: View {
     #if os(tvOS)
     private let stickerFont: CGFloat = 60
     private let stickerCell: CGFloat = 96
+    private let minTrayWidth: CGFloat = 440
+    private let minTrayHeight: CGFloat = 260
+    private let spacing: CGFloat = 32
     #else
     private let stickerFont: CGFloat = 38
     private let stickerCell: CGFloat = 60
+    private let minTrayWidth: CGFloat = 250
+    private let minTrayHeight: CGFloat = 130
+    private let spacing: CGFloat = 16
     #endif
 
     private var artwork: Artwork? { store.artwork(withID: artworkID) }
@@ -27,24 +56,21 @@ struct ArtworkEditorView: View {
         ZStack {
             AppBackground()
             if let artwork {
-                GeometryReader { proxy in
-                    if proxy.size.width > proxy.size.height * 1.15 {
-                        HStack(alignment: .top, spacing: 20) {
-                            VStack(spacing: 14) {
-                                header
-                                canvas(artwork)
-                                tools(artwork)
-                                Spacer(minLength: 0)
+                VStack(spacing: spacing) {
+                    header(artwork)
+                    GeometryReader { proxy in
+                        let layout = ArtworkEditorLayout.best(in: proxy.size, spacing: spacing, minTrayWidth: minTrayWidth, minTrayHeight: minTrayHeight)
+                        if layout.isBeside {
+                            HStack(alignment: .top, spacing: spacing) {
+                                canvas(artwork, size: layout.canvas)
+                                tray.frame(width: layout.trayLength)
                             }
-                            .frame(maxWidth: proxy.size.width * 0.62)
-                            tray
-                        }
-                    } else {
-                        VStack(spacing: 12) {
-                            header
-                            canvas(artwork)
-                            tools(artwork)
-                            tray
+                        } else {
+                            VStack(spacing: spacing) {
+                                canvas(artwork, size: layout.canvas)
+                                tray.frame(height: layout.trayLength)
+                            }
+                            .frame(maxWidth: .infinity)
                         }
                     }
                 }
@@ -68,78 +94,74 @@ struct ArtworkEditorView: View {
 
     // MARK: Header and canvas
 
-    private var header: some View {
-        HStack(spacing: 12) {
+    /// One roomy row: Done on the left, the rest on the right. Apple TV also gets the arrows that move a sticker.
+    private func header(_ artwork: Artwork) -> some View {
+        let selectedID = selection.flatMap { selected in artwork.placements.contains { $0.id == selected } ? selected : nil }
+        return HStack(spacing: 16) {
             Button("Done", systemImage: "checkmark") { dismiss() }
                 .buttonStyle(.glassProminent)
                 .tint(Theme.go)
-            Spacer()
+                .fixedSize()
+            #if os(tvOS)
+            moveControls(artwork, selectedID: selectedID)
+            #endif
+            Spacer(minLength: 16)
             Button("Background", systemImage: "photo") { choosingBackground = true }
                 .buttonStyle(.glass)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-            Button("Start Over", systemImage: "trash") { confirmsClear = true }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.glass)
-                .disabled(artwork?.placements.isEmpty ?? true)
+                .fixedSize()
+            Button("Remove Sticker", systemImage: "trash", role: .destructive) {
+                if let selectedID {
+                    store.edit(artworkID) { $0.remove(selectedID) }
+                    selection = nil
+                }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.glass)
+            .disabled(selectedID == nil)
+            .contextMenu {
+                Button("Start Over", systemImage: "trash", role: .destructive) { confirmsClear = true }
+                    .disabled(artwork.placements.isEmpty)
+            }
         }
         .labelStyle(.titleAndIcon)
+        .lineLimit(1)
+        #if os(tvOS)
         .controlSize(.large)
+        #endif
+        .padding(.horizontal, 4)
     }
 
-    private func canvas(_ artwork: Artwork) -> some View {
+    private func canvas(_ artwork: Artwork, size: CGSize) -> some View {
         EditableCanvas(
             artwork: artwork,
             selection: $selection,
             onChange: { id, change in store.edit(artworkID) { change(&$0, id) } }
         )
+        .frame(width: size.width, height: size.height)
         .clipShape(.rect(cornerRadius: PlatformMetrics.cardCornerRadius, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: PlatformMetrics.cardCornerRadius, style: .continuous).strokeBorder(Theme.border, lineWidth: 1) }
         .shadow(color: .black.opacity(0.12), radius: 10, y: 5)
     }
 
-    // MARK: Tools for the selected sticker
+    #if os(tvOS)
+    // MARK: Apple TV: moving a sticker
 
-    private func tools(_ artwork: Artwork) -> some View {
-        let id = selection.flatMap { selected in artwork.placements.contains { $0.id == selected } ? selected : nil }
-        return ScrollView(.horizontal) {
-            HStack(spacing: 10) {
-                #if os(tvOS)
-                tool("Left", "arrow.left", id) { $0.nudge($1, dx: -0.04, dy: 0) }
-                tool("Up", "arrow.up", id) { $0.nudge($1, dx: 0, dy: -0.04) }
-                tool("Down", "arrow.down", id) { $0.nudge($1, dx: 0, dy: 0.04) }
-                tool("Right", "arrow.right", id) { $0.nudge($1, dx: 0.04, dy: 0) }
-                #endif
-                tool("Smaller", "minus.magnifyingglass", id) { $0.scale($1, by: 1 / 1.25) }
-                tool("Bigger", "plus.magnifyingglass", id) { $0.scale($1, by: 1.25) }
-                tool("Turn Left", "rotate.left", id) { $0.rotate($1, by: -20) }
-                tool("Turn Right", "rotate.right", id) { $0.rotate($1, by: 20) }
-                tool("Bring to Front", "square.2.layers.3d.top.filled", id) { $0.bringToFront($1) }
-                #if os(tvOS)
-                Button("Next Sticker", systemImage: "arrow.triangle.2.circlepath") { selectNext(in: artwork) }
-                    .disabled(artwork.placements.isEmpty)
-                #endif
-                Button("Remove", systemImage: "trash", role: .destructive) {
-                    if let id {
-                        store.edit(artworkID) { $0.remove(id) }
-                        selection = nil
-                    }
-                }
-                .disabled(id == nil)
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.bordered)
-            #if os(tvOS)
-            .controlSize(.large)
-            #endif
-            .padding(.vertical, 6)
+    private func moveControls(_ artwork: Artwork, selectedID: StickerPlacement.ID?) -> some View {
+        HStack(spacing: 12) {
+            move("Left", "arrow.left", selectedID, dx: -0.04, dy: 0)
+            move("Up", "arrow.up", selectedID, dx: 0, dy: -0.04)
+            move("Down", "arrow.down", selectedID, dx: 0, dy: 0.04)
+            move("Right", "arrow.right", selectedID, dx: 0.04, dy: 0)
+            Button("Next Sticker", systemImage: "arrow.triangle.2.circlepath") { selectNext(in: artwork) }
+                .disabled(artwork.placements.isEmpty)
         }
-        .scrollIndicators(.hidden)
+        .labelStyle(.iconOnly)
+        .buttonStyle(.bordered)
     }
 
-    private func tool(_ title: LocalizedStringKey, _ systemImage: String, _ id: StickerPlacement.ID?, _ change: @escaping (inout Artwork, StickerPlacement.ID) -> Void) -> some View {
+    private func move(_ title: LocalizedStringKey, _ systemImage: String, _ id: StickerPlacement.ID?, dx: Double, dy: Double) -> some View {
         Button(title, systemImage: systemImage) {
-            if let id { store.edit(artworkID) { change(&$0, id) } }
+            if let id { store.edit(artworkID) { $0.nudge(id, dx: dx, dy: dy) } }
         }
         .disabled(id == nil)
     }
@@ -151,6 +173,7 @@ struct ArtworkEditorView: View {
         let current = selection.flatMap { ids.firstIndex(of: $0) } ?? -1
         selection = ids[(current + 1) % ids.count]
     }
+    #endif
 
     // MARK: Tray
 
@@ -204,7 +227,6 @@ struct ArtworkEditorView: View {
         var newID: StickerPlacement.ID?
         store.edit(artworkID) { newID = $0.add(sticker) }
         if let newID { selection = newID }
-        Task { await speaker.say(sticker.name) }
     }
 }
 

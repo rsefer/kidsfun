@@ -87,3 +87,31 @@ struct ArtworkTests {
         #expect(ArtworkStore(defaults: defaults).artworks.map(\.id) == [second])
     }
 }
+
+struct ArtworkEditorLayoutTests {
+    private let sizes: [CGSize] = [
+        CGSize(width: 360, height: 700), CGSize(width: 820, height: 1000), CGSize(width: 1180, height: 780),
+        CGSize(width: 700, height: 640), CGSize(width: 1800, height: 800), CGSize(width: 1400, height: 800),
+    ]
+
+    @Test func pictureAndTrayFitAndKeepThePictureShape() {
+        for size in sizes {
+            let layout = ArtworkEditorLayout.best(in: size, spacing: 16, minTrayWidth: 250, minTrayHeight: 130)
+            #expect(abs(layout.canvas.width / layout.canvas.height - ArtworkLayout.aspectRatio) < 0.001)
+            if layout.isBeside {
+                #expect(layout.canvas.width + 16 + layout.trayLength <= size.width + 0.5)
+                #expect(layout.canvas.height <= size.height + 0.5)
+                #expect(layout.trayLength >= 250 - 0.5)
+            } else {
+                #expect(layout.canvas.height + 16 + layout.trayLength <= size.height + 0.5)
+                #expect(layout.canvas.width <= size.width + 0.5)
+                #expect(layout.trayLength >= 130 - 0.5)
+            }
+        }
+    }
+
+    @Test func tallScreensPutTheTrayBelowAndWideOnesBeside() {
+        #expect(!ArtworkEditorLayout.best(in: CGSize(width: 360, height: 700), spacing: 16, minTrayWidth: 250, minTrayHeight: 130).isBeside)
+        #expect(ArtworkEditorLayout.best(in: CGSize(width: 1400, height: 800), spacing: 16, minTrayWidth: 250, minTrayHeight: 130).isBeside)
+    }
+}
