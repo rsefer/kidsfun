@@ -2,10 +2,13 @@ PROJECT := kidsfun.xcodeproj
 SCHEME  := kidsfun
 export DEVICE_ID SIMULATOR_ID TV_DEVICE_ID TV_SIMULATOR_ID
 
-.PHONY: help hotreload hotreload-tv hotreload-wait dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos topshelf-cards check test test-ios test-tvos
+.PHONY: help beta beta-ios beta-tv hotreload hotreload-tv hotreload-wait dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos topshelf-cards check test test-ios test-tvos
 
 help:
 	@printf '%s\n' \
+		'make beta           Archive and upload both the iOS and tvOS builds to TestFlight (one shared build number)' \
+		'make beta-ios       Archive and upload the iPhone and iPad build to TestFlight' \
+		'make beta-tv        Archive and upload the Apple TV build to TestFlight' \
 		'make install        Install on the iPhone, then the Apple TV; attempt both even on failure' \
 		'make hotreload      Simulator only: build with hot reload, launch with the injected engine (iOS)' \
 		'make hotreload-tv   The same in the Apple TV simulator' \
@@ -24,6 +27,18 @@ help:
 		'make check          Check script syntax and patch whitespace' \
 		'make test           Run the unit tests in the configured iOS simulator' \
 		'make test-tvos      Run the unit tests in the configured Apple TV simulator'
+
+beta:
+	@export BETA_BUILD_NUMBER=$${BETA_BUILD_NUMBER:-$$(date -u +%y%m%d%H%M)}; status=0; \
+		$(MAKE) beta-ios || status=1; \
+		$(MAKE) beta-tv || status=1; \
+		exit $$status
+
+beta-ios:
+	bash ./scripts/beta.sh ios
+
+beta-tv:
+	bash ./scripts/beta.sh tvos
 
 install:
 	@status=0; \
@@ -81,6 +96,7 @@ check:
 	bash -n scripts/install_appletv.sh
 	bash -n scripts/load_env.sh
 	bash -n scripts/hotreload.sh
+	bash -n scripts/beta.sh
 	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/hotreload_wait.py
 	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/dev_simulator.py
 	git diff --check

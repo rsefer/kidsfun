@@ -183,6 +183,21 @@ make install-iphone      # build and install on every DEVICE_ID
 make install-appletv     # build and install on every TV_DEVICE_ID (new devices are registered automatically)
 ```
 
+### TestFlight
+
+`make beta-ios` (iPhone and iPad), `make beta-tv` (Apple TV) and `make beta` (both, sharing one build number) archive a
+Release build, sign it and upload it to App Store Connect, where it shows up in TestFlight after processing
+(`scripts/beta.sh`). The build number is a UTC timestamp (`yymmddHHMM`), so every upload beats the last; the version
+number stays `MARKETING_VERSION`. `BETA_UPLOAD=0 make beta-ios` exports the signed build into `build/beta/` without uploading it.
+
+One-time setup:
+
+1. Create the app in App Store Connect (My Apps › +) using the bundle identifier in `Config/Local.xcconfig`, then add
+   the tvOS platform to it. The Top Shelf extension uses `<bundle id>.TopShelf`; automatic signing registers both identifiers.
+2. Create an API key (Users and Access › Integrations › Keys, with the App Manager role) and keep its `.p8` in
+   `~/.appstoreconnect/private_keys/AuthKey_<key id>.p8`.
+3. `cp .env.beta.example .env.beta` (git-ignored) and set `ASC_KEY_ID` and `ASC_ISSUER_ID`.
+
 Optionally, `simslim` can make the development simulators smaller and faster by turning off background
 services the app doesn't use. Keep the Siri & Intelligence category, which includes the speech the games rely on:
 
