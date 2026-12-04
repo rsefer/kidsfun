@@ -19,31 +19,13 @@ struct PuzzleGame: View {
     @State private var wiggles: [PuzzlePiece.ID: Int] = [:]
 
     #if os(tvOS)
-    /// The TV is wide, so the pieces sit beside the board and both can be big.
-    private let choicesBesideBoard = true
-    private let gap: CGFloat = 32
-    /// Extra room between rows so a row's numbers don't crowd the pieces below them.
-    private let rowSpacing: CGFloat = 80
+    private let metrics = PuzzleFit.Metrics(gap: 32, rowSpacing: 100, boardSpacing: 60, numberHeight: 64, wordHeight: 100, keepsArrowBelow: true)
     /// The puzzle wants every point it can get, so it keeps less margin than the other games.
     private let screenPadding: CGFloat = 24
     #else
-    private let choicesBesideBoard = false
-    private let gap: CGFloat = 12
-    private let rowSpacing: CGFloat = 12
+    private let metrics = PuzzleFit.Metrics(gap: 12, rowSpacing: 32, boardSpacing: 32, numberHeight: 40, wordHeight: 66)
     private let screenPadding = PlatformMetrics.screenPadding
     #endif
-    private let maxBoardWidth: CGFloat = 640
-    /// Each piece's scale relative to the board's, and the space between board and pieces.
-    private let pieceScale: CGFloat = 0.55
-    private let boardSpacing: CGFloat = 60
-    /// Room the number under each piece takes, including its gap to the piece.
-    #if os(tvOS)
-    private static let numberHeight: CGFloat = 64
-    #else
-    private static let numberHeight: CGFloat = 40
-    #endif
-    /// Space the Next arrow and the word under the board take on a TV, when the board is sized to the screen's height.
-    private let reservedHeight: CGFloat = 200
 
     init(subjects: [Subject]) {
         self.subjects = subjects
@@ -52,38 +34,36 @@ struct PuzzleGame: View {
 
     var body: some View {
         GeometryReader { proxy in
-            // Beside the board: the board plus two pieces and the gaps fill the width, unless the height runs out first.
-            let widthForBoard = (proxy.size.width - boardSpacing - gap) / (1 + 2 * 0.6875 * pieceScale)
-            let width = choicesBesideBoard
-                ? min(widthForBoard, (proxy.size.height - reservedHeight) * 4 / 3)
-                : min(proxy.size.width, maxBoardWidth)
-            let layout = PuzzleLayout(width: width)
-            let choiceLayout = choicesBesideBoard
-                ? PuzzleLayout(width: width * pieceScale)
-                : choiceLayout(boardWidth: width, availableHeight: proxy.size.height - layout.board.height)
+            let fit = PuzzleFit.best(in: proxy.size, metrics: metrics)
+            let layout = fit.board
+            let choiceLayout = fit.choices
             VStack(spacing: 28) {
                 Spacer(minLength: 0)
                 if let round {
-                    if choicesBesideBoard {
-                        HStack(spacing: boardSpacing) {
+                    if fit.isBeside {
+                        HStack(spacing: metrics.boardSpacing) {
                             board(for: round, layout: layout)
-                            if !isSolved { choices(for: round, layout: choiceLayout) }
+                            if !isSolved {
+                                choices(for: round, layout: choiceLayout)
+                            } else if !metrics.keepsArrowBelow {
+                                VStack(spacing: 28) {
+                                    wordLabel(for: round)
+                                    nextButton
+                                }
+                            }
                         }
                     } else {
                         board(for: round, layout: layout)
                         if !isSolved { choices(for: round, layout: choiceLayout) }
                     }
-                    if isSolved {
-                        Text(round.subject.name)
-                            .font(.gameWord)
-                            .minimumScaleFactor(0.5)
-                            .lineLimit(1)
+                    if isSolved && (!fit.isBeside || metrics.keepsArrowBelow) {
+                        wordLabel(for: round)
                         // Handhelds bring the arrow in only once solved, so the pieces can use its room until then.
-                        if !choicesBesideBoard { nextButton }
+                        if !fit.isBeside { nextButton }
                     }
                 }
                 Spacer()
-                if choicesBesideBoard {
+                if fit.isBeside && metrics.keepsArrowBelow {
                     nextButton
                         .opacity(isSolved ? 1 : 0)
                         .disabled(!isSolved)
@@ -97,6 +77,13 @@ struct PuzzleGame: View {
         .task {
             if round == nil { advance() }
         }
+    }
+
+    private func wordLabel(for round: PuzzleRound) -> some View {
+        Text(round.subject.name)
+            .font(.gameWord)
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
     }
 
     private var nextButton: some View {
@@ -133,27 +120,14 @@ struct PuzzleGame: View {
         .frame(width: layout.board.width, height: layout.board.height, alignment: .topLeading)
     }
 
-    /// Pieces go in one row when there's room for it, otherwise two rows, sized to fit the space below the board.
-    private func choiceLayout(boardWidth: CGFloat, availableHeight: CGFloat) -> PuzzleLayout {
-        let oneRow = PuzzleLayout(perRow: PuzzleRound.choiceCount, in: boardWidth, gap: gap)
-        if oneRow.paddedCell.width >= 110 { return oneRow }
-        let columns = PuzzleRound.choiceCount / 2
-        let twoRows = PuzzleLayout(perRow: columns, in: boardWidth, gap: gap)
-        // Leave room for the spacing between the board, the pieces and the screen edges.
-        let heightBudget = max(availableHeight - 90, 0)
-        let pieceHeight = (heightBudget - gap) / 2 - Self.numberHeight - 8
-        guard pieceHeight > 0, twoRows.paddedCell.height > pieceHeight else { return twoRows }
-        return PuzzleLayout(width: twoRows.board.width * pieceHeight / twoRows.paddedCell.height)
-    }
-
     private func choices(for round: PuzzleRound, layout: PuzzleLayout) -> some View {
-        let columns = Array(repeating: GridItem(.fixed(layout.paddedCell.width), spacing: gap), count: layout.piecesPerRow)
-        return LazyVGrid(columns: columns, spacing: rowSpacing) {
+        let columns = Array(repeating: GridItem(.fixed(layout.paddedCell.width), spacing: metrics.gap), count: layout.piecesPerRow)
+        return LazyVGrid(columns: columns, spacing: metrics.rowSpacing) {
             ForEach(Array(round.choices.enumerated()), id: \.element.id) { index, piece in
                 Button { choose(piece, in: round) } label: {
-                    VStack(spacing: 8) {
+                    VStack(spacing: metrics.numberGap) {
                         PuzzlePieceView(piece: piece, layout: layout)
-                        NumberBadge(number: index + 1, color: round.badgeColors[index], side: Self.numberHeight)
+                        NumberBadge(number: index + 1, color: round.badgeColors[index], side: metrics.numberHeight)
                     }
                 }
                 // The card style would clip the tabs and draw a rectangle behind the piece.
@@ -163,7 +137,6 @@ struct PuzzleGame: View {
                 .accessibilityLabel("Puzzle piece \(index + 1), \(round.badgeColors[index].name)")
             }
         }
-        .frame(maxWidth: choicesBesideBoard ? nil : .infinity)
     }
 
     private func choose(_ piece: PuzzlePiece, in round: PuzzleRound) {
@@ -185,35 +158,6 @@ struct PuzzleGame: View {
             round = PuzzleRound.make(subject: subject, from: subjects)
         }
         moveFocus($focus, to: round?.choices.first.map { .piece($0.id) })
-    }
-}
-
-/// Sizes for a 2×2 picture: the whole board and each cell. Pieces are drawn in a frame one tab-depth larger than their
-/// cell on every side, so the tabs have room.
-private struct PuzzleLayout {
-    let board: CGSize
-    let cell: CGSize
-    var piecesPerRow = 2
-
-    init(width: CGFloat) {
-        board = CGSize(width: width, height: width * 3 / 4)
-        cell = CGSize(width: width / 2, height: width * 3 / 8)
-    }
-
-    /// A layout whose `perRow` padded pieces side by side, with `gap` between, fill `width`.
-    init(perRow: Int, in width: CGFloat, gap: CGFloat) {
-        // A padded piece is w/2 + 2 × 0.25 × 0.375w wide, i.e. 0.6875w.
-        self.init(width: (width - gap * CGFloat(perRow - 1)) / (0.6875 * CGFloat(perRow)))
-        piecesPerRow = perRow
-    }
-
-    var unit: CGFloat { min(cell.width, cell.height) }
-    var padding: CGFloat { JigsawShape.padding(unit: unit) }
-    var paddedCell: CGSize { CGSize(width: cell.width + 2 * padding, height: cell.height + 2 * padding) }
-
-    /// Where a piece's padded frame starts within the board.
-    func origin(row: Int, column: Int) -> CGSize {
-        CGSize(width: CGFloat(column) * cell.width - padding, height: CGFloat(row) * cell.height - padding)
     }
 }
 
