@@ -4,6 +4,7 @@ import SwiftUI
 /// they're all counted it says the total. The arrow starts a new round with a different amount.
 struct CountingGame: View {
     @Environment(Speaker.self) private var speaker
+    @Environment(Celebration.self) private var celebration
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var deck = GameDeck(Array(CountingRound.range))
     @State private var round: CountingRound?
@@ -68,6 +69,7 @@ struct CountingGame: View {
         guard counted[index] == nil else { return }
         let number = counted.count + 1
         counted[index] = number
+        if number == round.count { celebration.fire() }
         Task {
             await speaker.say(CountingRound.word(for: number))
             if number == round.count, counted.count == round.count {

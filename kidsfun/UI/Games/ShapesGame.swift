@@ -4,6 +4,7 @@ import SwiftUI
 /// right tap says so and shows the arrow. There's no score and no failing.
 struct ShapesGame: View {
     @Environment(Speaker.self) private var speaker
+    @Environment(Celebration.self) private var celebration
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var deck = GameDeck(ShapeKind.allCases)
     @State private var round: ShapeRound?
@@ -72,6 +73,7 @@ struct ShapesGame: View {
             found = true
             moveFocus($focus, to: .next)
             Task { await speaker.sayCorrect() }
+            celebration.fire()
         } else {
             wiggles[kind, default: 0] += 1
             Task { await speaker.sayIncorrect("That's a \(kind.name)") }

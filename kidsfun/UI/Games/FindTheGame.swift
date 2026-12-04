@@ -5,6 +5,7 @@ import SwiftUI
 struct FindTheGame: View {
     let subjects: [Subject]
     @Environment(Speaker.self) private var speaker
+    @Environment(Celebration.self) private var celebration
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var deck: GameDeck<Subject>
     @State private var round: FindTheRound?
@@ -84,6 +85,7 @@ struct FindTheGame: View {
             found = true
             moveFocus($focus, to: .next)
             Task { await speaker.sayCorrect() }
+            celebration.fire()
         } else {
             wiggles[subject.id, default: 0] += 1
             Task { await speaker.sayIncorrect("That's a \(subject.spokenName)") }

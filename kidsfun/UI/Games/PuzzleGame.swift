@@ -5,6 +5,7 @@ import SwiftUI
 struct PuzzleGame: View {
     let subjects: [Subject]
     @Environment(Speaker.self) private var speaker
+    @Environment(Celebration.self) private var celebration
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var deck: GameDeck<Subject>
     @State private var round: PuzzleRound?
@@ -145,6 +146,7 @@ struct PuzzleGame: View {
             // The chosen pieces fade out over the animation; focus has to wait until they're gone.
             moveFocus($focus, to: .next, delay: .milliseconds(600))
             Task { await speaker.say(round.subject.spokenName) }
+            celebration.fire()
         } else {
             wiggles[piece.id, default: 0] += 1
             Task { await speaker.sayIncorrect() }

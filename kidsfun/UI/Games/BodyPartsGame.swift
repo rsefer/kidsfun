@@ -4,6 +4,7 @@ import SwiftUI
 /// soft green outline and the arrow. There's no score and no failing.
 struct BodyPartsGame: View {
     @Environment(Speaker.self) private var speaker
+    @Environment(Celebration.self) private var celebration
     @State private var deck = GameDeck(BodyPart.allCases)
     @State private var target: BodyPart?
     @State private var found = false
@@ -111,6 +112,7 @@ struct BodyPartsGame: View {
             found = true
             moveFocus($focus, to: .next)
             Task { await speaker.sayCorrect() }
+            celebration.fire()
         } else {
             wiggles[region.id, default: 0] += 1
             Task { await speaker.sayIncorrect(region.part.tapped) }

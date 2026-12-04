@@ -9,6 +9,7 @@ struct GameContainer<Content: View>: View {
     @Environment(Speaker.self) private var speaker
     @Environment(\.dismiss) private var dismiss
     @State private var showsGate = false
+    @State private var celebration = Celebration()
 
     var body: some View {
         ZStack {
@@ -24,6 +25,8 @@ struct GameContainer<Content: View>: View {
                     .tvFocusSection()
             }
         }
+        .celebrating(celebration)
+        .environment(celebration)
         .sheet(isPresented: $showsGate) {
             ParentGateView(
                 onPass: {
