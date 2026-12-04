@@ -5,6 +5,7 @@ import SwiftUI
 enum FunMode: String, CaseIterable, Identifiable {
     case photos
     case games
+    case artwork
 
     var id: String { rawValue }
 
@@ -12,6 +13,7 @@ enum FunMode: String, CaseIterable, Identifiable {
         switch self {
         case .photos: "Photos"
         case .games: "Games"
+        case .artwork: "Artwork"
         }
     }
 
@@ -19,6 +21,7 @@ enum FunMode: String, CaseIterable, Identifiable {
         switch self {
         case .photos: "photo.on.rectangle.angled"
         case .games: "gamecontroller"
+        case .artwork: "paintpalette"
         }
     }
 
@@ -26,6 +29,7 @@ enum FunMode: String, CaseIterable, Identifiable {
         switch self {
         case .photos: .teal
         case .games: .indigo
+        case .artwork: .pink
         }
     }
 

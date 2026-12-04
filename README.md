@@ -64,6 +64,19 @@ tap (Peekaboo, Find the…, Puzzles) hand focus to the next button themselves (`
   off or lifting just pauses it. "Show me" draws the strokes in order. VoiceOver gets a "Finish tracing" action. Apple TV
   has no touch, so there it plays the demo automatically.
 
+## Artwork
+
+The **Artwork** tab is a sticker book. It opens on a gallery of the pictures the child has made, with a big **New Artwork**
+tile first. A new picture starts by choosing a background (blank paper, Sky, Meadow, Ocean, Space or Sunset, all painted
+from shapes in `ArtworkBackgroundView`), then opens the editor. The tray holds the stickers in categories (Animals, Ocean,
+Dinosaurs, Space, Vehicles, Nature, Food, Fun; `StickerCatalog`, each sticker an emoji so no artwork ships), and tapping
+one sticks it on (and says its name) as many times as the child likes, up to 250 per picture. Touch screens drag a
+sticker to move it and pinch or twist it; every platform also has buttons for smaller, bigger, turn, bring to front and
+remove, VoiceOver gets matching actions, and Apple TV adds arrow buttons and a "Next Sticker" button to walk the
+selection (the remote can't touch a sticker). Positions are fractions of the picture, so a picture looks the same on
+every screen. Pictures are saved after every change as JSON in `UserDefaults` (`ArtworkStore`), the one place tvOS lets
+an app keep data; long-press a picture in the gallery to delete it.
+
 ## Navigation and Settings
 
 `RootView` is a `TabView` (a Liquid Glass tab bar on iPhone/iPad, a top bar on Apple TV) with **Home**, **Photos**,

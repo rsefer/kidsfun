@@ -46,6 +46,8 @@ struct HomeView: View {
             HomeCard(title: mode.title, tint: mode.tint, action: { onSelect(mode) }) { PhotoMosaic() }
         case .games:
             HomeCard(title: mode.title, tint: mode.tint, action: { onSelect(mode) }) { GameIconMosaic() }
+        case .artwork:
+            HomeCard(title: mode.title, tint: mode.tint, action: { onSelect(mode) }) { StickerMosaic() }
         }
     }
 }

@@ -6,7 +6,7 @@ import TVServices
 /// Main navigation: a tab bar (Liquid Glass on iPhone and iPad, top bar on Apple TV) with Home, Photos, Games and Settings.
 struct RootView: View {
     private enum Tab: Hashable {
-        case home, photos, games, settings
+        case home, photos, games, artwork, settings
     }
 
     @State private var selection = Tab.home
@@ -16,6 +16,7 @@ struct RootView: View {
     @State private var settingsLock = SettingsLock()
     @State private var speaker: Speaker
     @State private var catalog = PhotoCatalog()
+    @State private var artworkStore = ArtworkStore()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
@@ -37,6 +38,9 @@ struct RootView: View {
             SwiftUI.Tab(String(localized: FunMode.games.title), systemImage: FunMode.games.systemImage, value: Tab.games) {
                 GamesHomeView(activeGame: $activeGame)
             }
+            SwiftUI.Tab(String(localized: FunMode.artwork.title), systemImage: FunMode.artwork.systemImage, value: Tab.artwork) {
+                ArtworkHomeView()
+            }
             SwiftUI.Tab("Settings", systemImage: "gearshape", value: Tab.settings) {
                 SettingsView()
             }
@@ -46,6 +50,7 @@ struct RootView: View {
         .environment(settingsLock)
         .environment(speaker)
         .environment(catalog)
+        .environment(artworkStore)
         .onOpenURL { url in
             switch DeepLink.destination(from: url) {
             case .subject(let subject):
@@ -88,6 +93,7 @@ struct RootView: View {
         switch mode {
         case .photos: .photos
         case .games: .games
+        case .artwork: .artwork
         }
     }
 }

@@ -114,3 +114,20 @@ struct GameIconMosaic: View {
         }
     }
 }
+
+/// A handful of stickers, as a grid of small tiles.
+struct StickerMosaic: View {
+    private let emoji = ["🦁", "🚀", "🌈", "🐠", "🦖", "🍦", "🎈", "🐘"]
+
+    var body: some View {
+        MosaicGrid(items: emoji, columns: 4, spacing: 6) { sticker in
+            GeometryReader { proxy in
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(.white.opacity(0.28))
+                    .overlay {
+                        Text(sticker).font(.system(size: min(proxy.size.width, proxy.size.height) * 0.6))
+                    }
+            }
+        }
+    }
+}

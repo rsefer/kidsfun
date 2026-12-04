@@ -37,12 +37,13 @@ enum Theme {
 
 extension Color {
     /// A color that adapts to light and dark mode, given as (red, green, blue[, alpha]) tuples.
-    fileprivate init(light: (Double, Double, Double), dark: (Double, Double, Double)) {
+    fileprivate nonisolated init(light: (Double, Double, Double), dark: (Double, Double, Double)) {
         self.init(light: (light.0, light.1, light.2, 1), dark: (dark.0, dark.1, dark.2, 1))
     }
 
-    fileprivate init(light: (Double, Double, Double, Double), dark: (Double, Double, Double, Double)) {
-        self.init(uiColor: UIColor { traits in
+    /// UIKit resolves dynamic colors on whatever thread is rendering, so this must not be main-actor isolated.
+    fileprivate nonisolated init(light: (Double, Double, Double, Double), dark: (Double, Double, Double, Double)) {
+        self.init(uiColor: UIColor { @Sendable traits in
             let value = traits.userInterfaceStyle == .dark ? dark : light
             return UIColor(red: value.0, green: value.1, blue: value.2, alpha: value.3)
         })
