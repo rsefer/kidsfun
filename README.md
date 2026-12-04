@@ -116,6 +116,17 @@ process exits at launch (status 3) and the home screen silently falls back to th
 
 New top-level sections live in `FunMode` (`kidsfun/Core/Models/FunMode.swift`); add a case (it gets a Home card automatically) and a tab in `RootView`.
 
+## Hot reload
+
+`make hotreload` (Apple TV: `make hotreload-tv`) gives simulator-only Swift hot reload, so a saved UI edit shows in about a
+second. It builds into `build/hotreload/` with `-Xlinker -interposable`, `EMIT_FRONTEND_COMMAND_LINES=YES`, the compilation
+cache off and a result bundle (`-resultBundlePath`) for the build log, then launches the app with an
+[InjectionLite](https://github.com/johnno1962/InjectionLite) dylib inserted through `SIMCTL_CHILD_DYLD_INSERT_LIBRARIES`.
+The dylib (`scripts/hotreload/`, InjectionLite 3.0.4 plus a small shim) is never linked into the app and normal Debug, beta
+and Release builds are unchanged. The shim writes one JSON line per compile or load to `build/hotreload/events.jsonl`,
+refreshes the screen and shows a status pill; `make hotreload-wait FILE=<path>` waits for a save to reload. Watching is
+limited to the current git worktree. See "Hot reload" in `AGENTS.md` for what reloads and what needs a rebuild.
+
 ## Where photos come from
 
 Everything comes from the English Wikipedia and Wikimedia Commons, with no API keys.

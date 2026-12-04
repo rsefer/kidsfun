@@ -31,18 +31,23 @@ struct RootView: View {
                 HomeView { mode in
                     selection = tab(for: mode)
                 }
+                .refreshesOnHotReload()
             }
             SwiftUI.Tab(String(localized: FunMode.photos.title), systemImage: FunMode.photos.systemImage, value: Tab.photos) {
                 PhotosHomeView(selectedSource: $selectedSource)
+                    .refreshesOnHotReload()
             }
             SwiftUI.Tab(String(localized: FunMode.games.title), systemImage: FunMode.games.systemImage, value: Tab.games) {
                 GamesHomeView(activeGame: $activeGame)
+                    .refreshesOnHotReload()
             }
             SwiftUI.Tab(String(localized: FunMode.artwork.title), systemImage: FunMode.artwork.systemImage, value: Tab.artwork) {
                 ArtworkHomeView()
+                    .refreshesOnHotReload()
             }
             SwiftUI.Tab("Settings", systemImage: "gearshape", value: Tab.settings) {
                 SettingsView()
+                    .refreshesOnHotReload()
             }
         }
         .tint(Theme.accent)

@@ -38,6 +38,27 @@ This document serves as a guide to leveraging agents for working within this rep
 - Preserve simulator app data. Do not erase it or copy credentials from real
   devices. Use `make install-iphone` or `make install-appletv` only when requested.
 
+## Hot reload (simulator only)
+`make hotreload` (or `make hotreload-tv`) builds the app into its own `build/hotreload/` folder with InjectionLite's
+flags, launches it in the `.env` simulator with an injected dylib (never linked into the app), and waits until the engine
+is watching. It watches only the current git worktree. After that, edit a Swift file and run
+`make hotreload-wait FILE=<path>` (or `scripts/hotreload_wait.py <path>`): it blocks until that save has been reloaded
+(exit 0), prints `file:line: error:` lines if compilation failed (exit 1), or prints a hint on timeout (exit 2). Every
+step is also one JSON line in `build/hotreload/events.jsonl`, and a small status pill shows the result at the top of the
+simulator screen. Then look at the simulator to check the change.
+
+* **Hot reloads:** view layout and styling, method and computed-property bodies, closures, and the logic inside the next
+  call of a function. Each top-level screen in `RootView` rebuilds on reload (`refreshesOnHotReload()`), so local `@State`
+  inside the screen you're editing starts over.
+* **Needs `make hotreload` again (a rebuild):** stored properties, enum cases, function signatures, generics, asset
+  catalogs and other resources, `Package.swift` or project settings, macros, new files, and anything that changes a
+  type's size or layout. If a reload logs a warning about a type changing size, rebuild.
+* **Final verification always uses a normal build:** before declaring work done run `make test` and
+  `make install-simulator`. Hot reload checks UI quickly; it is not the proof that the app builds and passes.
+* Don't use it for the first save: `make hotreload` spends the engine's dropped first save on `HotReloadWarmup.swift`.
+  The injected files live in `scripts/hotreload/` (InjectionLite pinned to 3.0.4); normal Debug, beta and Release
+  builds don't include them.
+
 ## Efficiency
 - Read before writing. Understand the problem before coding.
 - No redundant file reads. Read each file once.

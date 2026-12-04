@@ -2,11 +2,14 @@ PROJECT := kidsfun.xcodeproj
 SCHEME  := kidsfun
 export DEVICE_ID SIMULATOR_ID TV_DEVICE_ID TV_SIMULATOR_ID
 
-.PHONY: help dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos topshelf-cards check test test-ios test-tvos
+.PHONY: help hotreload hotreload-tv hotreload-wait dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos topshelf-cards check test test-ios test-tvos
 
 help:
 	@printf '%s\n' \
 		'make install        Install on the iPhone, then the Apple TV; attempt both even on failure' \
+		'make hotreload      Simulator only: build with hot reload, launch with the injected engine (iOS)' \
+		'make hotreload-tv   The same in the Apple TV simulator' \
+		'make hotreload-wait FILE=<path>  Block until that saved file has been reloaded (exit 0), or print its errors (exit 1)' \
 		'make dev            Watch edits, rebuild, and relaunch in the configured iOS simulator' \
 		'make dev-tv         Watch edits, rebuild, and relaunch in the configured Apple TV simulator' \
 		'make install-iphone Build, install, and launch on every configured iPhone (DEVICE_ID, comma-separated)' \
@@ -40,6 +43,15 @@ install-simulator:
 install-tv-simulator:
 	bash ./scripts/install_simulator.sh tvos
 
+hotreload:
+	bash ./scripts/hotreload.sh ios
+
+hotreload-tv:
+	bash ./scripts/hotreload.sh tvos
+
+hotreload-wait:
+	python3 ./scripts/hotreload_wait.py $(FILE)
+
 dev:
 	python3 ./scripts/dev_simulator.py ios
 
@@ -68,6 +80,8 @@ check:
 	bash -n scripts/install_iphone.sh
 	bash -n scripts/install_appletv.sh
 	bash -n scripts/load_env.sh
+	bash -n scripts/hotreload.sh
+	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/hotreload_wait.py
 	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/dev_simulator.py
 	git diff --check
 
