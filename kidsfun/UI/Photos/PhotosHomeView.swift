@@ -52,6 +52,7 @@ struct PhotosHomeView: View {
                     }
                 }
             }
+            .appBackground()
             .searchable(text: $searchText, prompt: "Search")
             .task { await catalog.load() }
             .refreshable { await catalog.load() }

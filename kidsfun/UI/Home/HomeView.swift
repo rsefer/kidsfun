@@ -34,6 +34,7 @@ struct HomeView: View {
                 .frame(maxWidth: .infinity)
             }
             .defaultScrollAnchor(.center)
+            .appBackground()
             .task { await catalog.loadIfNeeded() }
         }
     }

@@ -10,7 +10,7 @@ struct HomeCard<Mosaic: View>: View {
 
     #if os(tvOS)
     private let titleSize: CGFloat = 40
-    private let inset: CGFloat = 24
+    private let inset: CGFloat = 22
     #else
     private let titleSize: CGFloat = 26
     private let inset: CGFloat = 14
@@ -22,18 +22,27 @@ struct HomeCard<Mosaic: View>: View {
             Color.clear
                 .aspectRatio(4 / 3, contentMode: .fit)
                 .overlay {
-                    VStack(spacing: inset * 0.6) {
+                    VStack(spacing: inset * 0.7) {
                         mosaic
                             .accessibilityHidden(true)
-                        Text(title)
-                            .font(.system(size: titleSize, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        HStack(spacing: inset * 0.6) {
+                            Text(title)
+                                .font(.system(size: titleSize, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: titleSize * 0.6, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: titleSize * 1.3, height: titleSize * 1.3)
+                                .background(.white.opacity(0.22), in: .circle)
+                        }
                     }
                     .padding(inset)
                 }
-                .background(tint.gradient, in: .rect(cornerRadius: PlatformMetrics.cardCornerRadius))
+                .funTile(tint: tint)
         }
         .cardButtonStyle()
         .accessibilityLabel(Text(title))
@@ -74,7 +83,7 @@ struct PhotoMosaic: View {
                 .scaledToFill()
                 .frame(minWidth: 0, minHeight: 0)
                 .background(.white.opacity(0.2))
-                .clipShape(.rect(cornerRadius: 10))
+                .clipShape(.rect(cornerRadius: 8, style: .continuous))
         }
         .overlay {
             if catalog.categoryCoverImages.isEmpty {

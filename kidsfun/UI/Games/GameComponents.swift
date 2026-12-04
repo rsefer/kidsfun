@@ -68,8 +68,9 @@ struct GameNextButton: View {
                 .font(.system(size: 34, weight: .bold))
                 .frame(width: 88, height: 88)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.glassProminent)
         .buttonBorderShape(.circle)
+        .tint(Theme.go)
         .accessibilityLabel(label)
     }
 }

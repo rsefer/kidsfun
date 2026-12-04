@@ -41,6 +41,7 @@ struct RootView: View {
                 SettingsView()
             }
         }
+        .tint(Theme.accent)
         .environment(settings)
         .environment(settingsLock)
         .environment(speaker)

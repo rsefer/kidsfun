@@ -10,7 +10,7 @@ struct CategoryHeading: View {
         HStack {
             Text(title)
                 .font(PlatformMetrics.sectionHeadingFont)
-                .bold()
+                .fontWeight(.bold)
                 .fontDesign(.rounded)
                 .accessibilityAddTraits(.isHeader)
             Spacer()

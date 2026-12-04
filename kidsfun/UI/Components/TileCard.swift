@@ -18,10 +18,10 @@ struct TileCard: View {
     let action: () -> Void
 
     #if os(tvOS)
-    private let symbolSize: CGFloat = 64
+    private let bubbleSize: CGFloat = 110
     private let titleSize: CGFloat = 38
     #else
-    private let symbolSize: CGFloat = 40
+    private let bubbleSize: CGFloat = 64
     private let titleSize: CGFloat = 21
     #endif
 
@@ -32,20 +32,17 @@ struct TileCard: View {
                 .aspectRatio(4 / 3, contentMode: .fit)
                 .overlay {
                     VStack(spacing: 8 * prominence.scale) {
-                        Image(systemName: systemImage)
-                            .font(.system(size: symbolSize * prominence.scale))
-                            .symbolRenderingMode(.hierarchical)
-                            .frame(height: symbolSize * prominence.scale * 1.2)
+                        IconBubble(systemImage: systemImage, size: bubbleSize * prominence.scale)
                         Text(title)
                             .font(.system(size: titleSize * prominence.scale, weight: .bold, design: .rounded))
+                            .foregroundStyle(.white)
                             .minimumScaleFactor(0.6)
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
                     }
-                    .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                 }
-                .background(tint.gradient, in: .rect(cornerRadius: PlatformMetrics.cardCornerRadius))
+                .funTile(tint: tint)
         }
         .cardButtonStyle()
         .accessibilityLabel(Text(title))

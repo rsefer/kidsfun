@@ -9,11 +9,15 @@ struct SubjectCard: View {
 
     var body: some View {
         Button(action: action) {
-            Color.clear
-                .aspectRatio(4 / 3, contentMode: .fit)
-                .overlay { photo }
-                .overlay(alignment: .bottomLeading) { nameplate }
-                .clipShape(.rect(cornerRadius: PlatformMetrics.cardCornerRadius))
+            VStack(spacing: 0) {
+                Color.clear
+                    .aspectRatio(4 / 3, contentMode: .fit)
+                    .overlay { photo }
+                    .clipped()
+                nameplate
+            }
+            .cardSurface()
+            .clipShape(.rect(cornerRadius: PlatformMetrics.cardCornerRadius, style: .continuous))
         }
         .cardButtonStyle()
         .accessibilityLabel(subject.name)
@@ -35,19 +39,21 @@ struct SubjectCard: View {
     }
 
     private var nameplate: some View {
-        Text(subject.name)
-            .font(.title2)
-            .bold()
-            .fontDesign(.rounded)
-            .foregroundStyle(.white)
-            .shadow(radius: 4)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, 14)
-            .padding(.top, 36)
-            .padding(.bottom, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.linearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom))
+        let crayon = Theme.crayon(for: subject.name)
+        return HStack(spacing: 8) {
+            Circle().fill(crayon.gradient).frame(width: 14, height: 14)
+            Text(subject.name)
+                .font(.headline.weight(.bold))
+                .fontDesign(.rounded)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(crayon.opacity(0.2))
     }
 }
 

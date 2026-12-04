@@ -32,6 +32,7 @@ struct GamesHomeView: View {
                     .padding(PlatformMetrics.screenPadding)
                 }
             }
+            .appBackground()
             .task { await catalog.loadIfNeeded() }
         }
         .fullScreenCover(item: $activeGame) { game in

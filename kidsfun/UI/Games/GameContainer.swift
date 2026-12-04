@@ -56,16 +56,10 @@ struct GameContainer<Content: View>: View {
     }
 }
 
-/// Muted pastel wash: easy on the eyes, nothing to chase.
+/// The calm canvas games play on: paper, a faint dot grid and a soft crayon wash. Easy on the eyes, nothing to chase.
 struct GameBackground: View {
     var body: some View {
-        LinearGradient(
-            colors: [.indigo.opacity(0.12), .teal.opacity(0.12)],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .background(.background)
-        .ignoresSafeArea()
+        AppBackground()
     }
 }
 
