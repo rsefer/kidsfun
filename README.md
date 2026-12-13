@@ -181,6 +181,7 @@ make dev-tv              # same for the Apple TV simulator (needs the tvOS simul
 make test                # unit tests (Swift Testing) in the iOS simulator
 make install-iphone      # build and install on every DEVICE_ID
 make install-appletv     # build and install on every TV_DEVICE_ID (new devices are registered automatically)
+make install             # both of the above side by side; each finishes even if the other fails
 ```
 
 ### TestFlight

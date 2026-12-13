@@ -9,7 +9,7 @@ help:
 		'make beta           Archive and upload both the iOS and tvOS builds to TestFlight (one shared build number)' \
 		'make beta-ios       Archive and upload the iPhone and iPad build to TestFlight' \
 		'make beta-tv        Archive and upload the Apple TV build to TestFlight' \
-		'make install        Install on the iPhone, then the Apple TV; attempt both even on failure' \
+		'make install        Install on the iPhone and the Apple TV side by side; each runs to the end even if the other fails' \
 		'make hotreload      Simulator only: build with hot reload, launch with the injected engine (iOS)' \
 		'make hotreload-tv   The same in the Apple TV simulator' \
 		'make hotreload-wait FILE=<path>  Block until that saved file has been reloaded (exit 0), or print its errors (exit 1)' \
@@ -42,8 +42,10 @@ beta-tv:
 
 install:
 	@status=0; \
-		$(MAKE) install-iphone || status=1; \
-		$(MAKE) install-appletv || status=1; \
+		$(MAKE) install-iphone & iphone=$$!; \
+		$(MAKE) install-appletv & appletv=$$!; \
+		wait $$iphone || status=1; \
+		wait $$appletv || status=1; \
 		exit $$status
 
 install-iphone:
