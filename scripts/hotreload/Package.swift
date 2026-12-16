@@ -7,7 +7,7 @@ import PackageDescription
 // its own dependencies. Update both together, deliberately.
 let package = Package(
     name: "HotReloadInjector",
-    platforms: [.iOS("27.3"), .tvOS("27.0")],
+    platforms: [.iOS("27.3"), .tvOS("27.3")],
     products: [
         .library(name: "HotReloadInjector", type: .dynamic, targets: ["HotReloadShim", "HotReloadBoot"]),
     ],

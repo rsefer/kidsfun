@@ -411,7 +411,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3";
-				TVOS_DEPLOYMENT_TARGET = 27.0;
+				TVOS_DEPLOYMENT_TARGET = 27.3;
 			};
 			name = Debug;
 		};
@@ -452,7 +452,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3";
-				TVOS_DEPLOYMENT_TARGET = 27.0;
+				TVOS_DEPLOYMENT_TARGET = 27.3;
 			};
 			name = Release;
 		};
@@ -479,7 +479,7 @@
 				"TEST_HOST[sdk=appletvsimulator*]" = "$(BUILT_PRODUCTS_DIR)/Sefer Kids Fun.app/Sefer Kids Fun";
 				"TEST_HOST[sdk=iphoneos*]" = "$(BUILT_PRODUCTS_DIR)/Sefer Kids Fun.app/Sefer Kids Fun";
 				"TEST_HOST[sdk=iphonesimulator*]" = "$(BUILT_PRODUCTS_DIR)/Sefer Kids Fun.app/Sefer Kids Fun";
-				TVOS_DEPLOYMENT_TARGET = 27.0;
+				TVOS_DEPLOYMENT_TARGET = 27.3;
 			};
 			name = Debug;
 		};
@@ -506,7 +506,7 @@
 				"TEST_HOST[sdk=appletvsimulator*]" = "$(BUILT_PRODUCTS_DIR)/Sefer Kids Fun.app/Sefer Kids Fun";
 				"TEST_HOST[sdk=iphoneos*]" = "$(BUILT_PRODUCTS_DIR)/Sefer Kids Fun.app/Sefer Kids Fun";
 				"TEST_HOST[sdk=iphonesimulator*]" = "$(BUILT_PRODUCTS_DIR)/Sefer Kids Fun.app/Sefer Kids Fun";
-				TVOS_DEPLOYMENT_TARGET = 27.0;
+				TVOS_DEPLOYMENT_TARGET = 27.3;
 			};
 			name = Release;
 		};
@@ -533,7 +533,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 3;
-				TVOS_DEPLOYMENT_TARGET = 27.0;
+				TVOS_DEPLOYMENT_TARGET = 27.3;
 			};
 			name = Debug;
 		};
@@ -560,7 +560,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 3;
-				TVOS_DEPLOYMENT_TARGET = 27.0;
+				TVOS_DEPLOYMENT_TARGET = 27.3;
 			};
 			name = Release;
 		};
