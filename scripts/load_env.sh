@@ -15,6 +15,13 @@ load_device_env() {
   TV_DEVICE_ID="${TV_DEVICE_ID:-}"
   TV_SIMULATOR_ID="${TV_SIMULATOR_ID:-}"
 
+  # A worktree starts without the git-ignored .env; link it in from the main checkout (a no-op anywhere else).
+  if [[ ! -e "$config_path" ]]; then
+    local setup
+    setup="$(dirname "$config_path")/scripts/worktree-setup.sh"
+    [[ -x "$setup" ]] && "$setup" >&2 || true
+  fi
+
   [[ -f "$config_path" ]] || return 0
 
   while IFS= read -r line || [[ -n "$line" ]]; do

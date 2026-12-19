@@ -2,7 +2,7 @@ PROJECT := kidsfun.xcodeproj
 SCHEME  := kidsfun
 export DEVICE_ID SIMULATOR_ID TV_DEVICE_ID TV_SIMULATOR_ID
 
-.PHONY: help beta beta-ios beta-tv hotreload hotreload-tv hotreload-wait dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos topshelf-cards check test test-ios test-tvos
+.PHONY: help beta beta-ios beta-tv send-iphone send-iphone-stop hotreload hotreload-tv hotreload-wait dev dev-tv install install-iphone install-appletv install-simulator install-tv-simulator simulators devices build-ios build-tvos topshelf-cards check test test-ios test-tvos
 
 help:
 	@printf '%s\n' \
@@ -10,12 +10,14 @@ help:
 		'make beta-ios       Archive and upload the iPhone and iPad build to TestFlight' \
 		'make beta-tv        Archive and upload the Apple TV build to TestFlight' \
 		'make install        Install on the iPhone and the Apple TV side by side; each runs to the end even if the other fails' \
+		'make send-iphone    Build the iPhone app and serve it on your tailnet: open the printed address on the iPhone and tap Install (no cable, no TestFlight)' \
+		'make send-iphone-stop  Stop serving that build' \
 		'make hotreload      Simulator only: build with hot reload, launch with the injected engine (iOS)' \
 		'make hotreload-tv   The same in the Apple TV simulator' \
 		'make hotreload-wait FILE=<path>  Block until that saved file has been reloaded (exit 0), or print its errors (exit 1)' \
 		'make dev            Watch edits, rebuild, and relaunch in the configured iOS simulator' \
 		'make dev-tv         Watch edits, rebuild, and relaunch in the configured Apple TV simulator' \
-		'make install-iphone Build, install, and launch on every configured iPhone (DEVICE_ID, comma-separated)' \
+		'make install-iphone Build, install, and launch on every configured iPhone (DEVICE_ID, comma-separated); if one is unreachable, send the build over Tailscale' \
 		'make install-appletv Build, install, and launch on every configured Apple TV (TV_DEVICE_ID, comma-separated)' \
 		'make install-simulator SIMULATOR_ID=<UDID>  Build, install, and launch in the iOS Simulator' \
 		'make install-tv-simulator TV_SIMULATOR_ID=<UDID>  Build, install, and launch in the Apple TV Simulator' \
@@ -42,8 +44,8 @@ beta-tv:
 
 install:
 	@status=0; \
-		$(MAKE) install-iphone & iphone=$$!; \
-		$(MAKE) install-appletv & appletv=$$!; \
+		$(MAKE) --no-print-directory install-iphone & iphone=$$!; \
+		$(MAKE) --no-print-directory install-appletv & appletv=$$!; \
 		wait $$iphone || status=1; \
 		wait $$appletv || status=1; \
 		exit $$status
@@ -53,6 +55,12 @@ install-iphone:
 
 install-appletv:
 	./scripts/install_appletv.sh
+
+send-iphone:
+	bash ./scripts/ota.sh publish
+
+send-iphone-stop:
+	bash ./scripts/ota.sh stop
 
 install-simulator:
 	bash ./scripts/install_simulator.sh ios
@@ -99,6 +107,10 @@ check:
 	bash -n scripts/load_env.sh
 	bash -n scripts/hotreload.sh
 	bash -n scripts/beta.sh
+	bash -n scripts/ota.sh
+	bash -n scripts/quiet.sh
+	bash -n scripts/worktree-setup.sh
+	python3 -c "import json; json.load(open('tailflight.json'))"
 	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/hotreload_wait.py
 	python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" scripts/dev_simulator.py
 	git diff --check
