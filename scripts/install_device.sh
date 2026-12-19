@@ -4,6 +4,9 @@
 # Usage: install_device.sh iphone|appletv   (uses DEVICE_ID / TV_DEVICE_ID from .env)
 # Either may list several comma-separated identifiers; the app goes to each one, and a device that is
 # unreachable (asleep, away) is reported without stopping the rest.
+# When an iPhone cannot be reached or the install fails (not when the build fails), the build is sent over Tailscale instead
+# (scripts/ota.sh): open the address it prints on the iPhone and tap Install. IPHONE_FALLBACK=0 turns that off.
+# Apple TV has no over-the-air install, so it has no fallback.
 
 set -euo pipefail
 
@@ -18,6 +21,7 @@ if [[ $# -ne 1 ]]; then
 fi
 
 source "$SCRIPT_DIR/load_env.sh"
+source "$SCRIPT_DIR/quiet.sh"
 load_device_env "$CONFIG_PATH"
 
 case "$KIND" in
@@ -73,8 +77,8 @@ install_on() {
     return 1
   fi
 
-  echo "Building $LABEL app for $device..."
-  xcodebuild \
+  # A failed build returns 2: the phone was never the problem, so there is nothing to send over Tailscale.
+  run_quiet "Building the $LABEL app for $device" xcodebuild \
     -project "$REPO_ROOT/kidsfun.xcodeproj" \
     -scheme kidsfun \
     -configuration Debug \
@@ -82,40 +86,44 @@ install_on() {
     -derivedDataPath "$DERIVED_DATA" \
     -allowProvisioningUpdates \
     -allowProvisioningDeviceRegistration \
-    build || return 1
+    build || return 2
 
   local app_path="$DERIVED_DATA/Build/Products/$SDK_DIR/Sefer Kids Fun.app"
   if [[ ! -d "$app_path" ]]; then
     echo "Built app not found: $app_path" >&2
-    return 1
+    return 2
   fi
 
-  echo "Installing $LABEL app on $device..."
-  if ! xcrun devicectl device install app --device "$device" "$app_path"; then
-    echo "Install failed; retrying once..." >&2
+  if ! run_quiet "Installing on $device" xcrun devicectl device install app --device "$device" "$app_path" 2>/dev/null; then
     sleep 2
-    xcrun devicectl device install app --device "$device" "$app_path" || return 1
+    run_quiet "Installing on $device (second try)" xcrun devicectl device install app --device "$device" "$app_path" || return 1
   fi
 
-  echo "Launching $LABEL app on $device..."
   local app_id
   app_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app_path/Info.plist")"
-  xcrun devicectl device process launch --device "$device" "$app_id"
+  run_quiet "Launching on $device" xcrun devicectl device process launch --device "$device" "$app_id"
 }
 
 succeeded=()
 failed=()
+unreachable=0
 for id in "${IDS[@]}"; do
-  if install_on "$id"; then
+  status=0
+  install_on "$id" || status=$?
+  if [[ $status -eq 0 ]]; then
     succeeded+=("$id")
   else
     failed+=("$id")
+    [[ $status -eq 2 ]] || unreachable=1
   fi
 done
 
-echo
 echo "Installed on ${#succeeded[@]} of ${#IDS[@]} $LABEL device(s)."
 if [[ ${#failed[@]} -gt 0 ]]; then
   echo "Failed: ${failed[*]}" >&2
+  if [[ "$KIND" == "iphone" && $unreachable -eq 1 && "${IPHONE_FALLBACK:-1}" != "0" ]]; then
+    echo "Sending the build over Tailscale instead..." >&2
+    bash "$SCRIPT_DIR/ota.sh" publish && exit 0
+  fi
   exit 1
 fi

@@ -1,0 +1,6 @@
+{
+  "title": "Sefer Kids Fun",
+  "out": "build/ota",
+  "port": 38463,
+  "local_port": 38464
+}

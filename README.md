@@ -182,7 +182,28 @@ make test                # unit tests (Swift Testing) in the iOS simulator
 make install-iphone      # build and install on every DEVICE_ID
 make install-appletv     # build and install on every TV_DEVICE_ID (new devices are registered automatically)
 make install             # both of the above side by side; each finishes even if the other fails
+make send-iphone         # away from home: serve the iPhone build on your tailnet (see below)
 ```
+
+`make install-iphone` and `make install-appletv` print one line per step and show the output only when a step fails
+(`scripts/quiet.sh`). In a git worktree, `scripts/worktree-setup.sh` (T3 runs it on worktree create) links the git-ignored
+`.env`, `.env.beta` and `Config/Local.xcconfig` from the main checkout; the install scripts run it themselves when `.env` is missing.
+
+### Away from home (iPhone and iPad)
+
+`make send-iphone` builds the app signed for development (the same Debug build as `make install-iphone`, in `build/ota-derived`,
+which is kept so only what changed is compiled again) and hands it to [tailflight](https://github.com/SeferDesign/tailflight),
+which zips it, writes an install page and serves it with `tailscale serve` (HTTPS, tailnet only, never public). On the iPhone,
+with Tailscale on, open the address it prints and tap **Install**: no cable, no TestFlight. It stops serving by itself after
+`OTA_MINUTES` (10; 0 keeps it up), and `make send-iphone-stop` ends it sooner. `OTA_BUILD=0 make send-iphone` serves the last
+build again.
+
+Needs [tailflight](https://github.com/SeferDesign/tailflight) (`pipx install git+https://github.com/SeferDesign/tailflight`, or
+set `TAILFLIGHT` to a checkout's `bin/tailflight`), Tailscale on the Mac with HTTPS Certificates turned on (admin console, DNS),
+the phone registered on your developer account (a first `make install-iphone` does that), and the Mac awake and online. Its title
+and ports are in `tailflight.json`. When `make install-iphone` cannot reach a phone or the install fails (not when the build
+fails) it sends the build this way instead; `IPHONE_FALLBACK=0` turns that off. Apple TV has no over-the-air install, so it needs
+the cable or TestFlight. A development profile lasts a year, after which the app stops opening until you send a new build.
 
 ### TestFlight
 

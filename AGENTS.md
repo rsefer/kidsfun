@@ -38,6 +38,15 @@ This document serves as a guide to leveraging agents for working within this rep
 - Preserve simulator app data. Do not erase it or copy credentials from real
   devices. Use `make install-iphone` or `make install-appletv` only when requested.
 
+## Away from home
+- `make send-iphone` serves a development build of the iPhone and iPad app over Tailscale (tailflight, `scripts/ota.sh`, settings in
+  `tailflight.json`). Like `make install-iphone` it goes to the real phone, so only run it when asked. It is for the iPhone only: tvOS
+  cannot install over the air.
+- `make install-iphone` falls back to it when a phone is unreachable (`IPHONE_FALLBACK=0` turns that off).
+- The install scripts show one line per step and the whole log only on failure (`scripts/quiet.sh`). Use `run_quiet` for a new step.
+- A new worktree gets `.env`, `.env.beta` and `Config/Local.xcconfig` linked from the main checkout by `scripts/worktree-setup.sh`.
+  Add any new git-ignored local file to its `link` list.
+
 ## Hot reload (simulator only)
 `make hotreload` (or `make hotreload-tv`) builds the app into its own `build/hotreload/` folder with InjectionLite's
 flags, launches it in the `.env` simulator with an injected dylib (never linked into the app), and waits until the engine
